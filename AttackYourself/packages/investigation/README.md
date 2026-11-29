@@ -6,6 +6,28 @@
 
 The [Lambda/S3 permission lab](lab/README.md) adds a separate operator-authorized path for real AWS configuration and an independent permission check. The commands below use synthetic fixtures.
 
+## Lambda invocation boundary simulation
+
+In this synthetic episode, the investigator asks whether an out-of-policy caller could start a Lambda-like handler and reach a harmless marker through the handler's fixture role. It reads the authored invocation policy, records a falsifiable prediction, then produces an approval request bound to the terminal journal hash. A separate offline runner evaluates the fixed caller and an approved-caller control.
+
+From this package, use a fresh episode directory.
+
+```bash
+INVOCATION_RUN=.episodes/invocation-01
+npm run lab:invocation -- investigate --out "$INVOCATION_RUN"
+npm run replay -- "$INVOCATION_RUN/episode.jsonl"
+```
+
+The default investigation uses scripted decisions. To use Bedrock for the investigation, install the optional Bedrock SDK, configure your AWS inference credentials and append `--bedrock-model "$BEDROCK_MODEL_ID"` to the investigation command. This explicitly selects Bedrock to receive the two synthetic observations. Set `AWS_REGION` for inference if it differs from `ap-southeast-2`. The runner for the simulation itself uses an in-memory fixture and does not require AWS access.
+
+Review `simulation-request.json` and the journal. When ready to approve the fixed simulation, supply the printed request digest in a second command.
+
+```bash
+npm run lab:invocation -- simulate --out "$INVOCATION_RUN" --approve '<printed digest>'
+```
+
+`simulation-result.json` reports whether invocation was accepted, the handler started, and the marker was reached for each caller. The runner checks its positive control before comparing the out-of-policy trace with the frozen prediction. The results show what happened under the authored fixture rules. A Bedrock run measures the model's decisions about those rules. A scripted run exercises the approval and replay workflow.
+
 ## First use (Node.js 22+, no dependencies or AWS account)
 
 ```bash
