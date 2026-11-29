@@ -1,8 +1,10 @@
 # Investigation Episode 001 — The Misleading Permission
 
-**Status:** executable offline research demonstration. **Not** a cloud scanner, live AWS investigator, AgentCore deployment, authorised attack plan or proof of effective IAM permissions.
+**Status:** executable offline research demonstration with a separate opt-in AWS permission lab.
 
 **What this proves:** a synthetic World observation can be labelled cheaply, activate a *finite* investigation, produce concrete decisions and tool observations, revise a hypothesis on contradictory evidence, and terminate with a replayable journal. An interchangeable **scripted** strategy drives the decisions. **It does not prove autonomous LLM reasoning or genuine security control effectiveness.**
+
+The [Lambda/S3 permission lab](lab/README.md) adds a separate operator-authorized path for real AWS configuration and an independent permission check. The commands below use synthetic fixtures.
 
 ## First use (Node.js 22+, no dependencies or AWS account)
 
@@ -54,7 +56,7 @@ The new journal events `assertion.checked` and `assertion.denied` show *why* a l
 
 ### Real Bedrock inference (explicit opt-in)
 
-Install optional AWS SDK support (only needed for this command), configure an AWS identity authorised for the selected model and set the correct model ID or inference profile:
+For live Bedrock inference, install optional AWS SDK support, configure an AWS identity authorised for the selected model and set the correct model ID or inference profile:
 
 ```bash
 npm install
@@ -89,10 +91,10 @@ The journal is the authoritative record of the episode's actual decisions, obser
 
 - JSONL records have sequence numbers and SHA-256 predecessor hashes. This detects ordinary tampering/truncation and replay divergence, but **does not provide tamper-proof storage**: someone able to rewrite the entire file can recompute all hashes. Real deployments need trusted append-only storage/anchors.
 - In-process trigger deduplication and journal `wx` file creation stop accidental repeats; this is **not distributed exactly-once delivery**. Persistent idempotency, transactional claims, queues and leases are future work.
-- Controller deadline racing bounds the wait for a response, but JavaScript cannot forcibly stop a non-cooperating tool that ignores cancellation. Real connectors must enforce independent timeouts, IAM, resource scope and cancellation. The demo's only connector is read-only and synthetic.
+- Controller deadline racing bounds the wait for a response, but JavaScript cannot forcibly stop a non-cooperating tool that ignores cancellation. Real connectors must enforce independent timeouts, IAM, resource scope and cancellation. The synthetic demo's only connector is read-only and synthetic.
 - Source `kind`/timestamps are provenance **declarations**, not cryptographic attestation. Do not accept untrusted claims as verified AWS observations.
-- The package is intentionally independent of the deployed `AdversaryAgent` and from AWS. `worldRef` refers to the same `lambda-descriptor-lab@1` educational World concept as the existing semantic-world example, but this experiment does not replace or import that existing module. A shared `world-core` extraction is future work.
-- The local JSONL journal may include sensitive observations when future adapters are added. Avoid real secrets and implement deliberate redaction, access controls and retention before connecting live sources.
+- The package is independent of the deployed `AdversaryAgent`. In the synthetic demo, `worldRef` refers to the same `lambda-descriptor-lab@1` educational World concept as the existing semantic-world example, but this experiment does not replace or import that existing module. A shared `world-core` extraction is future work.
+- The local JSONL journal may include sensitive observations when using live adapters. Avoid real secrets and implement deliberate redaction, access controls and retention before connecting live sources.
 
 ## Test cases
 
@@ -102,7 +104,7 @@ The journal is the authoritative record of the episode's actual decisions, obser
 
 1. Evaluate the **model-backed** strategy on held-out synthetic Worlds with frozen observations; report unsupported assertions, decision costs, and correctness of hypothesis revision.
 2. Add optional **AgentCore Memory** recall and compare investigator performance with and without memory on held-out Worlds. Never use recalled knowledge as current evidence.
-3. Extract a reusable World SDK and develop streamed observation/activation adapters, followed by independently governed, read-only AWS observation.
+3. Extract a reusable World SDK and develop streamed observation/activation adapters, using the independently governed AWS lab observations as a starting point.
 4. Add signed/anchored journal persistence and controlled replay fixtures for independent evaluators.
 
 Related architecture: `docs/architecture/INVESTIGATION-EPISODES.md`, `docs/architecture/SEMANTIC-WORLD-EXPERIMENT.md` and `docs/architecture/AGENTIC-COGNITION.md` (paths relative to the repository root).
