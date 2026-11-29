@@ -49,12 +49,15 @@ configuration and infrastructure guidance.
 
 ## Commit workflow
 
-- Do not create commits unless the user's current message contains an explicit
-  standalone directive in this form: `COMMIT: <scope>`. Mentioning commits,
-  discussing this policy, or quoting the directive is not authorization.
-- The scope identifies exactly which completed work to commit (for example,
-  `COMMIT: the documentation changes from this task`). If the scope is
-  ambiguous, ask before committing.
+- Create a commit or publish a PR only when the user explicitly requests
+  that action for identifiable completed work. Natural-language requests such
+  as "commit these investigation changes" or "open a PR for this update"
+  are sufficient; no special prefix, magic words or standalone directive
+  are required. Merely discussing commits, quoting examples, considering a
+  hypothetical action, or requesting a patch without publication is not
+  authorisation.
+- Include only the work the user asked to publish. If the scope is unclear
+  or the request could include unrelated changes, clarify before committing.
 - Before committing, inspect the full worktree and index, review the exact
   diff, and run the relevant checks. Commit only changes within the stated
   scope that belong to the current task.
