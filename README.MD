@@ -197,15 +197,17 @@ npm run build
 
 ## Commits
 
-Changes are not committed automatically. To authorize a commit, include a
-standalone directive in your request specifying its scope, for example:
+Changes are not committed automatically. Ask explicitly in ordinary
+language when you want completed work committed or published as a PR, for example:
 
 ```text
-COMMIT: the documentation changes from this task
+Commit the model-backed investigation changes and open a PR.
 ```
 
-Commits follow Conventional Commits. The full safeguards and staging rules are
-in [`AGENTS.md`](./AGENTS.md).
+No special `COMMIT:` directive or formatting is required. Discussion of
+possible commits alone is not authorisation. Commits follow Conventional
+Commits; the safeguards for reviewing the exact diff and excluding unrelated
+changes remain in [`AGENTS.md`](./AGENTS.md).
 
 ## Configuration and deployment
 
