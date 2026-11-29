@@ -1,6 +1,7 @@
 import { validateMandate, validateObservation, requireNonEmpty } from './contracts.mjs';
 import { projectJournal } from './journal.mjs';
 import { NoMemory } from './memory.mjs';
+import { checkHypothesisAssertion, checkAssertionCompletion } from './assertive-loop.mjs';
 
 /** @param {unknown} error */
 function message(error) { return error instanceof Error ? error.message : String(error); }
@@ -34,14 +35,16 @@ export class EpisodeController {
    *   strategy:{next:(state:object)=>Promise<object>},
    *   tools:Record<string,{observe:(args:Record<string,string>,context:{worldRef:string,signal:AbortSignal})=>Promise<object>}>,
    *   memory?:{recall:(context:object)=>Promise<Array<{id:string,summary:string,worldRef:string}>>},
-   *   nowMs?:()=>number}} options
+   *   nowMs?:()=>number,
+   *   assertiveLoop?:boolean}} options
    */
-  constructor({journal,strategy,tools,memory=new NoMemory(),nowMs=()=>Date.now()}) {
+  constructor({journal,strategy,tools,memory=new NoMemory(),nowMs=()=>Date.now(),assertiveLoop=false}) {
     this.journal=journal;
     this.strategy=strategy;
     this.tools=tools;
     this.memory=memory;
     this.nowMs=nowMs;
+    this.assertiveLoop=assertiveLoop;
   }
 
   /** @param {import('./contracts.mjs').EpisodeMandate} inputMandate @param {Array<import('./contracts.mjs').Observation>} inputObservations */
@@ -56,6 +59,7 @@ export class EpisodeController {
     let toolCalls=0;
     const hypotheses=new Map();
     const evidence=new Map(observations.map(x=>[x.id,x]));
+    const acquiredEvidenceIds=new Set();
     await this.journal.initialise();
     await this.journal.record('episode.activated',{mandate});
     const terminate=async(status,reason)=>{
@@ -88,6 +92,10 @@ export class EpisodeController {
       try {
         decision=await withinDeadline(signal=>this.strategy.next(state,{signal}),remaining);
       } catch(error) {
+        if(error?.code==='MODEL_TOKEN_BUDGET_EXHAUSTED'){
+          await this.journal.record('budget.exhausted',{kind:'model_tokens',reason:message(error)});
+          return terminate('budget_exhausted','Model token budget exhausted');
+        }
         await this.journal.record('strategy.failed',{error:message(error)});
         return terminate('inconclusive','Investigation strategy failed or timed out');
       }
@@ -106,6 +114,13 @@ export class EpisodeController {
         if((decision.kind==='hypothesise'&&prior)||(decision.kind==='revise'&&!prior)) {
           await this.journal.record('hypothesis.denied',{reason:'Invalid hypothesis lifecycle'});
           return terminate('inconclusive','Invalid hypothesis lifecycle');
+        }
+        if(this.assertiveLoop){
+          const check=checkHypothesisAssertion({kind:decision.kind,hypothesis:h,previous:prior,acquiredEvidenceIds});
+          await this.journal.record(check.ok?'assertion.checked':'assertion.denied',{
+            phase:decision.kind,hypothesisId:h.id,reason:check.reason,
+          });
+          if(!check.ok)return terminate('inconclusive',`Assertion check failed: ${check.reason}`);
         }
         const revised={...structuredClone(h),revision:(prior?.revision??0)+1};
         hypotheses.set(revised.id,revised);
@@ -136,6 +151,7 @@ export class EpisodeController {
           // Evidence only enters the context after validation and journalling.
           await this.journal.record('observation.received',{tool,observation:observed});
           evidence.set(observed.id,observed);
+          acquiredEvidenceIds.add(observed.id);
         } catch(error) {
           await this.journal.record('observation.failed',{tool,error:message(error)});
           return terminate('inconclusive','The permitted observation failed or timed out');
@@ -144,6 +160,13 @@ export class EpisodeController {
         if(!['completed','inconclusive'].includes(decision.outcome)) {
           await this.journal.record('strategy.invalid',{kind:'conclude',outcome:decision.outcome});
           return terminate('inconclusive','Invalid conclusion status');
+        }
+        if(this.assertiveLoop){
+          const check=checkAssertionCompletion({outcome:decision.outcome,hypotheses:[...hypotheses.values()],acquiredEvidenceIds});
+          await this.journal.record(check.ok?'assertion.checked':'assertion.denied',{
+            phase:'conclude',reason:check.reason,hypothesisIds:[...hypotheses.keys()],
+          });
+          if(!check.ok)return terminate('inconclusive',`Assertion check failed: ${check.reason}`);
         }
         await this.journal.record('episode.concluding',{reason:decision.reason,hypothesisRefs:[...hypotheses.keys()]});
         return terminate(decision.outcome,decision.reason);

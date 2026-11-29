@@ -14,7 +14,7 @@
  *   activationPolicy?: string, classification?: LabelledObservation,
  *   evidenceRefs: string[], permittedTools: string[], limits: {
  *   maxDecisions: number, maxToolCalls: number, maxDurationMs: number}}} EpisodeMandate
- * @typedef {{id: string, proposition: string, status: 'candidate'|'contested'|'rejected'|'supported',
+ * @typedef {{id: string, proposition: string, falsifier?: string, status: 'candidate'|'contested'|'rejected'|'supported',
  *   revision: number, evidenceRefs: string[], assumptions: string[]}} Hypothesis
  * @typedef {{id: string, summary: string, worldRef: string}} RecalledExperience
  * @typedef {{kind:'hypothesise'|'revise'|'observe'|'conclude', reason: string,
