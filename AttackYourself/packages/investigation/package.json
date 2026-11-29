@@ -15,6 +15,11 @@
     "demo:model-mock": "node demo-bedrock.mjs --mock"
   },
   "optionalDependencies": {
-    "@aws-sdk/client-bedrock-runtime": "^3.900.0"
+    "@aws-sdk/client-bedrock-runtime": "^3.900.0",
+    "@aws-sdk/client-iam": "^3.1179.0",
+    "@aws-sdk/client-lambda": "^3.1179.0",
+    "@aws-sdk/client-s3": "^3.1179.0",
+    "@aws-sdk/client-sts": "^3.1179.0",
+    "@aws-sdk/credential-providers": "^3.1179.0"
   }
 }
