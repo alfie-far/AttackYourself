@@ -34,7 +34,38 @@ The demo shows all decisions in order, based on **recorded events** rather than 
 13 episode.terminated          completed
 ```
 
-The printed results include the actual decisions, evidence references, final status, tool-call count and confirmation that journal replay matches the live projection. **No AWS SDK, HTTP client, Bedrock inference or active probing exists in this package.**
+The printed results include the actual decisions, evidence references, final status, tool-call count and confirmation that journal replay matches the live projection. **The default scripted demo makes no AWS calls, performs no Bedrock inference and runs no active probes.** The separate opt-in model demonstration can invoke Bedrock Converse but still uses only synthetic observation tools.
+
+## Assertion-driven Bedrock investigations (optional)
+
+The default `npm run demo` remains the offline scripted baseline. The new model-backed path uses the **same** Episode Controller and journal, with an optional **assertive loop** enforced for model demonstrations:
+
+1. **Assert:** propose a candidate hypothesis and a specific condition that could falsify it.
+2. **Probe:** request a permitted observation; the controller, not the model, validates the capability and records the response.
+3. **Challenge:** revise the same proposition/falsifier against a newly acquired observation.
+4. **Gate:** the controller prevents a premature `completed` outcome while hypotheses remain candidate/contested or lack acquired evidence.
+5. **Conclude:** publish a bounded outcome, even if it is inconclusive; replay preserves the actual decisions and assertion checks.
+
+The new journal events `assertion.checked` and `assertion.denied` show *why* a lifecycle transition passed or failed. These checks verify structural and procedural requirements, **not the semantic truth** of the underlying AWS claim.
+
+### Offline model-port demonstration
+
+`npm run demo:model-mock` uses a **deterministic mock, not a real LLM**. It makes four fixture decision calls and generates an independently replayable **16-event journal** including three assertion checks. No credentials, AWS SDK or cloud access are needed.
+
+### Real Bedrock inference (explicit opt-in)
+
+Install optional AWS SDK support (only needed for this command), configure an AWS identity authorised for the selected model and set the correct model ID or inference profile:
+
+```bash
+npm install
+export AWS_REGION=ap-southeast-2
+export BEDROCK_MODEL_ID='your-supported-model-or-inference-profile-id'
+npm run demo:bedrock
+```
+
+Use `npm run demo:bedrock -- --structured` only if that model supports Bedrock Converse structured JSON outputs; the default path relies on explicit JSON instructions and strict local parsing. Bedrock calls incur model charges. The demo only releases a specifically authorised **synthetic World** to inference, and its only observation tool reads a static synthetic SCP fixture. It makes no real IAM/S3 calls. No AgentCore Runtime or AgentCore Memory service is involved yet.
+
+The model may fail to complete the investigation or choose a poor action; the journal records that outcome. A passing mock test must not be presented as evidence of autonomous reasoning.
 
 ## Three cleanly separated responsibilities
 
@@ -69,7 +100,7 @@ The journal is the authoritative record of the episode's actual decisions, obser
 
 ## Next experiments
 
-1. Run the same episode contract against a **model-backed** strategy while keeping the observations frozen; report unsupported assertions, decision costs, and correctness of hypothesis revision.
+1. Evaluate the **model-backed** strategy on held-out synthetic Worlds with frozen observations; report unsupported assertions, decision costs, and correctness of hypothesis revision.
 2. Add optional **AgentCore Memory** recall and compare investigator performance with and without memory on held-out Worlds. Never use recalled knowledge as current evidence.
 3. Extract a reusable World SDK and develop streamed observation/activation adapters, followed by independently governed, read-only AWS observation.
 4. Add signed/anchored journal persistence and controlled replay fixtures for independent evaluators.

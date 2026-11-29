@@ -1,13 +1,20 @@
 {
   "name": "@attackyourself/investigation-experiment",
   "version": "0.1.0",
-  "description": "Dependency-free, offline, replayable bounded investigation episodes",
+  "description": "Offline baseline and optional Bedrock-backed bounded investigation episodes",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "demo": "node demo.mjs",
     "test": "node --test tests/*.test.mjs",
-    "replay": "node replay.mjs"
+    "replay": "node replay.mjs",
+    "demo:bedrock": "node demo-bedrock.mjs",
+    "demo:model-mock": "node demo-bedrock.mjs --mock"
+  },
+  "optionalDependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.900.0"
   }
 }
