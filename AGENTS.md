@@ -69,3 +69,24 @@ configuration and infrastructure guidance.
   `docs(agent): document commit workflow`. Do not amend commits unless
   explicitly requested.
 - Include the repository's required co-author trailer in commit messages.
+
+<!-- bmad:context -->
+<!-- Verified 2026-12-02 against 4c36cb1. Managed by bmad-project-context. Keep handwritten guidance outside these markers. -->
+
+## BMad development workflow
+
+- Before changing behaviour, use the smallest spec that captures the intended
+  outcome, scope, constraints and verifiable acceptance criteria. Reuse the
+  existing story or request when it already covers them.
+- Link to the relevant architecture and glossary entries. Check the spec
+  against current code and tests, and surface unresolved conflicts before
+  implementing the affected behaviour.
+- For BMad implementation of a bounded story, use `bmad-build`. Run the
+  applicable repository checks and report which acceptance criteria were
+  verified and which still need evidence.
+- Use the output directory configured in `_bmad/config.toml` for BMad planning
+  artefacts.
+- Apply the Architecture and safety and Commit workflow rules above to BMad
+  steps that call for deployment, changes to AWS resources, commits or PRs.
+
+<!-- /bmad:context -->
