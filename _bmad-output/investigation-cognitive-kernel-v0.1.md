@@ -5,7 +5,7 @@ status: draft
 
 # Investigation Cognitive Kernel — Technical Design v0.1
 
-**Status:** Draft. The episode boundary is accepted for v0.1. The remaining design decisions are proposals.
+**Status:** Draft. The episode boundary, evidence required for closure, successor triggers and Option B routing rule are accepted design decisions for v0.1. The escalation cap and context compaction policy remain proposals.
 
 An episode owns a finite contract and its execution history. A standing question can outlive that episode. Model routing, retrieval and context compaction must preserve that distinction. The lifecycle follows the bounded episode model and the distinction between working checkpoints and episodic memory. [Investigation Episodes](../docs/architecture/INVESTIGATION-EPISODES.md) · [Agentic Cognition](../docs/architecture/AGENTIC-COGNITION.md) · [Domain Glossary](../docs/domain/GLOSSARY.md)
 
@@ -24,13 +24,34 @@ The question agenda gives each question a stable ID and records its wording, Wor
 
 **Accepted decision — episode boundary.** A pause keeps the episode open while it waits for a named dependency. The original wall-clock deadline continues to run. If the dependency clears in time and the resume conditions hold, the same episode resumes with its remaining budget. Deferral closes the episode and records a revisit condition. A successor requires a fresh trigger admitted by the activation controller. A review received after expiry can inform that decision.
 
+### Evidence required for closure
+
+At activation, bind each question to the kind of answer and evidence its mandate requires. A Lambda/S3 policy prediction can be settled from applicable policy evidence within the frozen World. A claim that a read actually succeeded or failed requires an attributable request outcome. At closure, the executive checks the claim against that original requirement.
+
+Suppose a successor confirms that a previously applicable Deny was removed and the identity Allow remains. A positive access prediction requires verified coverage of the applicable constraints and required request context. With partial coverage, record the removal and keep effective access unresolved.
+
+### When to open a successor
+
+For a standing question, measure age from **closure of the last episode for that question and subject**. The subject identifies the function, role, action and object scope in the Lambda/S3 example. Its signature describes the relevant policy state. The activation controller applies the following rules under current policy and per-World limits.
+
+| Trigger | Decision |
+| --- | --- |
+| Scheduled reassessment is due | Admit one successor even if the signature is unchanged. |
+| Evidence confirms a material change to the subject signature | Admit one successor immediately, even after a recent closure. Removal of the cited applicable Deny qualifies. |
+| A policy revision notice leaves its effect on the subject unknown | Record the notice and keep the existing reassessment date. A later confirmation can trigger early reopening. |
+| An external result fulfils the specific evidence request recorded at deferral | Admit one linked successor early, even if the signature is unchanged. Match the return to the question and evidence requirement. |
+
+An external evidence request records the missing premise, the named source and what a satisfactory return must show. A promise to supply evidence can justify a pause or deferral. Only the returned evidence can support a conclusion. For example, a policy owner's Jira reply may establish coverage if it identifies the revision and source records. A separately authorised test in an isolated environment establishes an outcome for the tested conditions. Applying it to the original World requires evidence that the relevant conditions match. A timely return to a paused episode follows the existing resume rule.
+
 ## 2. Cognitive routing ADR
 
-**Proposed decision.** The executive owns lifecycle transitions and budget enforcement. A small model handles routine evidence synthesis. A deep model is eligible when a recorded contradiction or ambiguity matters to the question and requires reasoning over evidence already available.
+**Accepted decision under Option B.** The executive owns lifecycle transitions and budget enforcement. The small model proposes inquiries and revisions. A material contradiction requires reconsideration. The executive authorises deep reasoning only when interpreting the available evidence could change the answer and the call fits the budget.
+
+In the Lambda/S3 fixture, the small model proposes revising the effective-access hypothesis after the Deny arrives. The executive can match the role, action, resource and World revision and verify the fixture's explicit applicability assumption. It can accept the qualified denial prediction and retain both observations without a deep call. Conflicting evidence about applicability could justify escalation. [Identity Allow](../AttackYourself/packages/investigation/fixtures/identity-allow.json) · [Service control policy Deny](../AttackYourself/packages/investigation/fixtures/scp-deny.json)
 
 The routing decision turns on the source of uncertainty. A deep model may help reconcile two sources that appear to disagree. If both omit the policy revision needed to answer the question, a larger model has the same gap. The episode should request an eligible source or conclude with that limitation.
 
-Allow one bounded escalation per decision. Record the reason, model version, cost ceiling, actual usage and result. If escalation is unavailable or unaffordable, preserve the narrower supported conclusion or close as inconclusive. The evaluation in section 5 compares the quality and cost of this proposal with simpler routing choices.
+The proposed cap is one bounded escalation per decision. Record the reason, model version, cost ceiling, actual usage and result. If escalation is unavailable or unaffordable, preserve the narrower supported conclusion or close as inconclusive. The evaluation in section 5 compares the quality and cost of this proposal with simpler routing choices.
 
 ## 3. Retrieval architecture
 
@@ -76,3 +97,4 @@ Report lifecycle correctness separately from reasoning quality. For reasoning, m
 
 1. **Escalation policy.** Is one deep-model escalation per decision the right starting cap, and what improvement on the evaluation scenarios would justify its extra cost?
 2. **Compaction under a tight limit.** If all material contradictions cannot be represented within the context budget, should the episode narrow the question or conclude with an explicit limitation?
+3. **Reassessment timing.** What interval should the activation policy use for a standing question due for periodic reassessment?
