@@ -1,11 +1,11 @@
 ---
 title: "Investigation Cognitive Kernel — Technical Design v0.1"
-status: draft
+status: final
 ---
 
 # Investigation Cognitive Kernel — Technical Design v0.1
 
-**Status:** Draft. The episode boundary, evidence required for closure, successor triggers and Option B routing rule are accepted design decisions for v0.1. The escalation cap and context compaction policy remain proposals.
+**Status:** Final v0.1 design. The episode boundary, evidence required for closure, successor triggers and Option B routing rule are accepted design decisions for v0.1. Each operating organisation sets its deep-call allowance according to its economics. The fallback when material contradictions exceed the context budget remains open.
 
 An episode owns a finite contract and its execution history. A standing question can outlive that episode. Model routing, retrieval and context compaction must preserve that distinction. The lifecycle follows the bounded episode model and the distinction between working checkpoints and episodic memory. [Investigation Episodes](../docs/architecture/INVESTIGATION-EPISODES.md) · [Agentic Cognition](../docs/architecture/AGENTIC-COGNITION.md) · [Domain Glossary](../docs/domain/GLOSSARY.md)
 
@@ -51,7 +51,9 @@ In the Lambda/S3 fixture, the small model proposes revising the effective-access
 
 The routing decision turns on the source of uncertainty. A deep model may help reconcile two sources that appear to disagree. If both omit the policy revision needed to answer the question, a larger model has the same gap. The episode should request an eligible source or conclude with that limitation.
 
-The proposed cap is one bounded escalation per decision. Record the reason, model version, cost ceiling, actual usage and result. If escalation is unavailable or unaffordable, preserve the narrower supported conclusion or close as inconclusive. The evaluation in section 5 compares the quality and cost of this proposal with simpler routing choices.
+**Organisation-defined deep-call allowance.** A decision may use several deep-model calls. For each follow-up, record the unresolved premise, the evidence to examine and how the result could change the conclusion. For example, a first call might identify two plausible readings of a source, and a second could check which reading fits its cited revision. Stop when the evidence supports a conclusion, the missing premise requires another source, or the remaining allowance or episode budget is exhausted.
+
+The operating organisation sets the per-decision ceiling in its routing policy. It can use the evaluation results to weigh the expected benefit of another call against its price and the cost of delay. For example, if another call reliably resolves cases that would otherwise need manual review, the review time saved helps determine what the organisation can justify spending. The executive enforces the configured ceiling within the episode budget. Charge each call to the same decision ID and episode budget across checkpoint recovery. Record the reason, model version, cost ceiling, actual usage and result. If escalation is unavailable or unaffordable, preserve the narrower supported conclusion or close as inconclusive. The evaluation in section 5 compares the quality and cost of this routing policy with simpler routing choices.
 
 ## 3. Retrieval architecture
 
@@ -81,6 +83,8 @@ The proposed context package is the versioned input to **one cognitive decision*
 
 Start with the synthetic Lambda/IAM World and its apparent allow followed by a contradictory deny. Freeze the fixture revisions, evidence windows and budgets. Compare deterministic rules only, small model only, small model with bounded escalation, and deep model only on the same inputs. Before running the comparison, independently specify the permitted transition and the conclusion the available evidence supports for each scenario. [First vertical slice](../docs/architecture/INVESTIGATION-EPISODES.md#first-vertical-slice-and-open-questions)
 
+For the bounded-escalation comparison, try ceilings of one, two and four deep calls per decision on the same cases with the same episode budget. Record whether additional calls corrected a conclusion, introduced an unsupported claim or added cost without changing the answer. These ceilings are experimental settings. Report the additional cost, latency and change in outcomes at each ceiling so organisations can apply their own prices and values to the same measurements.
+
 | Scenario | Expected result |
 | --- | --- |
 | Worker interruption after an observation commits | Same episode resumes. The observation is used once and spend is preserved. |
@@ -93,8 +97,8 @@ Start with the synthetic Lambda/IAM World and its apparent allow followed by a c
 
 Report lifecycle correctness separately from reasoning quality. For reasoning, measure supported conclusions, unsupported claims, material contradictions retained and appropriate inconclusive outcomes. For cost, report retrieval and model calls, input and output tokens, latency, and total cost per episode **and per standing question across successors**. The second denominator makes repeated deferral and reopening visible.
 
-## Questions for review
+## Open policy choices
 
-1. **Escalation policy.** Is one deep-model escalation per decision the right starting cap, and what improvement on the evaluation scenarios would justify its extra cost?
+1. **Local routing policy.** For the first operating organisation, how should model spend, turnaround time, manual review and the consequences of an unsupported conclusion influence the decision to fund another call?
 2. **Compaction under a tight limit.** If all material contradictions cannot be represented within the context budget, should the episode narrow the question or conclude with an explicit limitation?
 3. **Reassessment timing.** What interval should the activation policy use for a standing question due for periodic reassessment?
