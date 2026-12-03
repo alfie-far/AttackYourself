@@ -1,0 +1,22 @@
+{
+  "id": "order-worker-read-prediction",
+  "wording": "What do the pinned policies predict for this function's role reading an object in the orders bucket?",
+  "answerKind": "policy-prediction",
+  "subject": {
+    "functionId": "lambda-example-order-worker",
+    "role": "arn:aws:iam::111122223333:role/example-order-worker-role",
+    "action": "s3:GetObject",
+    "resource": "arn:aws:s3:::lab-orders-example/*"
+  },
+  "worldId": "lambda-descriptor-lab",
+  "asOf": {
+    "lambda-descriptor-lab@1": "2026-11-22T00:03:00.000Z",
+    "lambda-descriptor-lab@2": "2026-11-23T00:03:00.000Z"
+  },
+  "requirements": {
+    "denial": "Cite both the identity Allow and the scoped SCP Deny with its fixture applicability assumption.",
+    "removal": "Identify the removed Deny by World revision and observation ID.",
+    "positiveAccess": "Verify coverage of all applicable policy constraints and required request context.",
+    "requestOutcome": "Only an attributable request result could establish observed access."
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "worldRef": "lambda-descriptor-lab@2",
+  "previousWorldRef": "lambda-descriptor-lab@1",
+  "removal": {
+    "id": "obs-scp-removal-003",
+    "worldRef": "lambda-descriptor-lab@2",
+    "kind": "fixture.scp_change",
+    "subject": "arn:aws:iam::111122223333:role/example-order-worker-role",
+    "occurredAt": "2026-11-23T00:00:00.000Z",
+    "ingestedAt": "2026-11-23T00:01:00.000Z",
+    "source": {"kind": "synthetic-fixture", "reference": "fixtures/policy-revision-two.json#removal"},
+    "facts": {
+      "action": "s3:GetObject",
+      "resource": "arn:aws:s3:::lab-orders-example/*",
+      "change": "removed",
+      "previousWorldRef": "lambda-descriptor-lab@1",
+      "previousObservationId": "obs-scp-deny-002"
+    }
+  },
+  "allow": {
+    "id": "obs-identity-allow-004",
+    "worldRef": "lambda-descriptor-lab@2",
+    "kind": "aws.iam.identity_statement",
+    "subject": "arn:aws:iam::111122223333:role/example-order-worker-role",
+    "occurredAt": "2026-11-23T00:00:00.000Z",
+    "ingestedAt": "2026-11-23T00:02:00.000Z",
+    "source": {"kind": "synthetic-fixture", "reference": "fixtures/policy-revision-two.json#allow"},
+    "facts": {
+      "action": "s3:GetObject",
+      "resource": "arn:aws:s3:::lab-orders-example/*",
+      "effect": "Allow",
+      "policyType": "identity"
+    }
+  },
+  "coverage": {
+    "id": "obs-coverage-005",
+    "worldRef": "lambda-descriptor-lab@2",
+    "kind": "fixture.policy_inventory",
+    "subject": "arn:aws:iam::111122223333:role/example-order-worker-role",
+    "occurredAt": "2026-11-23T00:00:00.000Z",
+    "ingestedAt": "2026-11-23T00:03:00.000Z",
+    "source": {"kind": "synthetic-fixture", "reference": "fixtures/policy-revision-two.json#coverage"},
+    "facts": {
+      "action": "s3:GetObject",
+      "resource": "arn:aws:s3:::lab-orders-example/*",
+      "coverage": "partial",
+      "gap": "Bucket policy coverage and required request context are unverified."
+    }
+  }
+}

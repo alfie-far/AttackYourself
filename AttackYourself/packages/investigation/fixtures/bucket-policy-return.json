@@ -1,0 +1,15 @@
+{
+  "id": "obs-bucket-policy-inventory-006",
+  "worldRef": "lambda-descriptor-lab@2",
+  "kind": "fixture.bucket_policy_inventory",
+  "subject": "arn:aws:iam::111122223333:role/example-order-worker-role",
+  "occurredAt": "2026-11-23T00:00:00.000Z",
+  "ingestedAt": "2026-11-24T00:00:00.000Z",
+  "source": {"kind": "synthetic-fixture", "reference": "fixtures/bucket-policy-return.json"},
+  "facts": {
+    "action": "s3:GetObject",
+    "resource": "arn:aws:s3:::lab-orders-example/*",
+    "inventory": "bucket-policy-checked",
+    "sourceRecord": "orders-bucket-policy-inventory@2"
+  }
+}

@@ -16,7 +16,7 @@ The architectural thesis is:
 > Worlds, transforms reviewed Attack Plans into policy-bounded Attack Pipelines,
 > executes authorised Attack Deployments, and evaluates the resulting evidence.**
 
-The proposed investigation operating model is **always-on low-cost perception, conditional activation, finite episodes and durable outcomes**. An independently installed Investigation Unit can eventually consume portable World descriptions and authorised connectors without being coupled to the existing AdversaryAgent. These capabilities are **not yet implemented**; see [Investigation Episodes](./docs/architecture/INVESTIGATION-EPISODES.md).
+The Investigation Unit is designed for **always-on observation, conditional activation, finite episodes and durable outcomes**. The repository includes a separately deployable AWS stack for one standing question about recorded S3 reads. EventBridge wakes the unit, DynamoDB retains its findings, and downstream consumers can subscribe to its stream. The local two-revision experiment exercises policy predictions and successor decisions. Portable World descriptions and model routing remain design proposals. See the [investigation package](./AttackYourself/packages/investigation/README.md) and [Investigation Episodes](./docs/architecture/INVESTIGATION-EPISODES.md).
 
 The core control loop is:
 
