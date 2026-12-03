@@ -6,6 +6,12 @@
 
 The [Lambda/S3 permission lab](lab/README.md) adds a separate operator-authorized path for real AWS configuration and an independent permission check. The commands below use synthetic fixtures.
 
+## In-account AWS Investigation Unit
+
+Deployable separately from AgentCore, the AWS unit consumes existing scoped CloudTrail request records around the clock, records daily findings and exports a findings stream. Its configuration, coverage and verification procedure are in the [AWS Investigation Unit guide](aws-runtime/README.md).
+
+The independent `StackDescription` stack publishes an hourly, versioned S3 descriptor of direct Lambda functions and buckets in one selected CloudFormation stack. [Selection and reader instructions](aws-runtime/README.md#reading-a-cloudformation-stack-description)
+
 ## Standing question across two World revisions
 
 One synthetic question follows the order-worker Lambda execution role, `s3:GetObject` and the `lab-orders-example/*` object scope through two pinned policy revisions. Run it from this package with Node.js 22+. Choose a new trace directory with an existing parent.

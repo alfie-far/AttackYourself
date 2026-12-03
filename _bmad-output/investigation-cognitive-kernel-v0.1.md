@@ -9,6 +9,12 @@ status: final
 
 An episode owns a finite contract and its execution history. A standing question can outlive that episode. Model routing, retrieval and context compaction must preserve that distinction. The lifecycle follows the bounded episode model and the distinction between working checkpoints and episodic memory. [Investigation Episodes](../docs/architecture/INVESTIGATION-EPISODES.md) · [Agentic Cognition](../docs/architecture/AGENTIC-COGNITION.md) · [Domain Glossary](../docs/domain/GLOSSARY.md)
 
+### Operating requirement for the deployed unit
+
+The Investigation Unit must operate around the clock in the operator's AWS account after the deploying client disconnects. The account owns event intake, scheduled wake-ups, episode state, evidence references, and published findings. Individual episodes still have finite mandates and deadlines. A consumer can read a past finding or subscribe to new ones without assuming responsibility for advancing the investigation.
+
+The first account-side observation concerns a recorded S3 request for one configured role and bucket. The finding must distinguish what CloudTrail recorded for that request from a prediction about effective permissions. A daily window with no matching evidence has an unresolved outcome. The fixture runner remains the deterministic reference for testing successor decisions. Bedrock planner and reasoner decisions can be compared against that reference once the account-side evidence and lifecycle are observable.
+
 ## 1. Investigation lifecycle specification
 
 The proposed normal phase sequence is `activated → contextualised → investigating → concluding → terminal`. A stop can take effect from any live phase. The deterministic executive records the stop before attempting to publish the Episode Record. Recovery can then finish publication without restarting inquiry.
