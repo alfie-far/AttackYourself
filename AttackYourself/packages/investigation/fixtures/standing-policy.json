@@ -1,0 +1,29 @@
+{
+  "id": "order-worker-fixture-policy@1",
+  "maxEpisodesPerWorld": 3,
+  "maxFixtureReads": 2,
+  "durationMs": 120000,
+  "reassessAfterMs": 604800000,
+  "worldRevisions": [
+    "lambda-descriptor-lab@1",
+    "lambda-descriptor-lab@2"
+  ],
+  "sources": {
+    "lambda-descriptor-lab@1": [
+      "obs-identity-allow-001",
+      "obs-scp-deny-002"
+    ],
+    "lambda-descriptor-lab@2": [
+      "obs-identity-allow-004",
+      "obs-coverage-005"
+    ]
+  },
+  "pins": {
+    "obs-identity-allow-001": "f929523c243828a451584bfc8a7242e08d4c13140086edddd110a3e11f755808",
+    "obs-scp-deny-002": "387a727c293e38321662618d3e4c373d66b45ccdf26fd7654138811c65f6da20",
+    "obs-identity-allow-004": "19226665871d2c8590d3277a028ee6bf86f7e2f37981e1d9a095672c16b1af75",
+    "obs-coverage-005": "2d70cf3e11d0414f717b7f1fb2943fefd8da7a2f1b73fc10b338f969c5a8fa88",
+    "obs-scp-removal-003": "6f3a3f09c26efe26baee540f1d33e02039e556f1de54bc7b5ce800e88f844131",
+    "obs-bucket-policy-inventory-006": "452284e216968142111d028f99178280f1613e835cf0f0718165479db154699f"
+  }
+}

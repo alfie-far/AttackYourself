@@ -6,6 +6,22 @@
 
 The [Lambda/S3 permission lab](lab/README.md) adds a separate operator-authorized path for real AWS configuration and an independent permission check. The commands below use synthetic fixtures.
 
+## Standing question across two World revisions
+
+One synthetic question follows the order-worker Lambda execution role, `s3:GetObject` and the `lab-orders-example/*` object scope through two pinned policy revisions. Run it from this package with Node.js 22+. Choose a new trace directory with an existing parent.
+
+```bash
+mkdir -p .episodes
+npm run demo:successor -- --out .episodes/standing-01
+npm run replay:successor -- .episodes/standing-01
+```
+
+Revision 1 predicts denial under the fixture's SCP applicability assumption and cites both the identity Allow and SCP Deny. The revision notice leaves the seven-day reassessment date measured from closure intact. Confirmation that revision 2 removed that specific Deny opens one linked episode. The identity Allow persists, but the inventory covers only part of the policy boundary. The successor records the missing bucket policy coverage and request context and leaves effective access unresolved.
+
+The executive allows three episodes across this World’s revisions and two source reads per episode, with a two-minute fixture deadline. The main sequence uses two episodes, four source reads and zero model calls. An early timer is declined. A due timer or a return fulfilling the recorded bucket-policy evidence request can open one successor, subject to the same budget. Matching the request requires its ID, question, revision, subject and pinned source record. The separate return fixture covers the bucket policy alone.
+
+Each numbered JSON file publishes one hash-linked transition. Admission and the successor contract share an entry. A worker reserves and charges a source read before inquiry. A competing worker can see the reservation and leaves that read to its owner. A committed result records either the observation or the source failure. If recovery finds a reservation with an unknown outcome, it keeps the charge and closes that episode with its available evidence. An unavailable identity Allow leaves the denial prediction unresolved and the scoped Deny citation intact. To continue from the recorded fixture clock, including an admitted timer or evidence-return episode, use `npm run demo:successor -- --resume .episodes/standing-01`. Replay prints the recorded state from the trace directory alone. The experiment measures local lifecycle behavior under its authored clock and sources. Model quality and cost comparisons require a separate experiment.
+
 ## Lambda invocation boundary simulation
 
 In this synthetic episode, the investigator asks whether an out-of-policy caller could start a Lambda-like handler and reach a harmless marker through the handler's fixture role. It reads the authored invocation policy, records a falsifiable prediction, then produces an approval request bound to the terminal journal hash. A separate offline runner evaluates the fixed caller and an approved-caller control.

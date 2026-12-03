@@ -13,7 +13,9 @@
     "replay": "node replay.mjs",
     "demo:bedrock": "node demo-bedrock.mjs",
     "demo:model-mock": "node demo-bedrock.mjs --mock",
-    "lab:invocation": "node simulation/run.mjs"
+    "lab:invocation": "node simulation/run.mjs",
+    "demo:successor": "node successor/run.mjs",
+    "replay:successor": "node successor/replay.mjs"
   },
   "optionalDependencies": {
     "@aws-sdk/client-bedrock-runtime": "^3.900.0",
