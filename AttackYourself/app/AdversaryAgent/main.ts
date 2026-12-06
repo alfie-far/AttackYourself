@@ -3,6 +3,7 @@ import { Agent, tool, type ToolList } from '@strands-agents/sdk';
 import { z } from 'zod';
 import { loadModel } from './model/load.js';
 import { getStreamableHttpMcpClient } from './mcp_client/client.js';
+import { dispatch, requestSchema } from './hosted/runtime.js';
 
 // Define a simple function tool — the Zod schema gives us type inference and runtime validation for free
 const addNumbers = tool({
@@ -36,10 +37,6 @@ Never assume permissions you do not have.
 Never attempt actions outside the provided tools
 `;
 
-const requestSchema = z.object({
-  prompt: z.string().default(''),
-});
-
 const AGENT_CACHE_LIMIT = 128;
 
 // Reuses one Agent per sessionId so each session keeps its own in-process
@@ -71,35 +68,30 @@ async function getOrCreateAgent(sessionId: string): Promise<Agent> {
   return agent;
 }
 
+async function* streamPrompt(prompt: string, sessionId: string) {
+  const agent = await getOrCreateAgent(sessionId);
+  // Roll back a partially streamed turn so the next turn keeps the provider's role alternation.
+  const snapshot = agent.takeSnapshot({ include: ['messages'] });
+  try {
+    for await (const event of agent.stream(prompt)) {
+      if (
+        event.type === 'modelStreamUpdateEvent' &&
+        event.event?.type === 'modelContentBlockDeltaEvent' &&
+        event.event.delta?.type === 'textDelta'
+      ) {
+        yield { data: event.event.delta.text };
+      }
+    }
+  } catch (error) {
+    agent.loadSnapshot(snapshot);
+    throw error;
+  }
+}
+
 const app = new BedrockAgentCoreApp({
   invocationHandler: {
     requestSchema,
-    async *process(payload, context) {
-      const sessionId = context?.sessionId ?? 'default-session';
-      const agent = await getOrCreateAgent(sessionId);
-
-      // Snapshot history before streaming so a failed turn can be rolled back.
-      // Agent.stream() appends the user message before invoking the model; on a
-      // mid-stream error that user turn would otherwise linger in the cached
-      // agent, and the next turn for this session would send consecutive user
-      // messages (rejected by providers that require strict role alternation,
-      // e.g. Anthropic). Restoring on error keeps the session reusable.
-      const snapshot = agent.takeSnapshot({ include: ['messages'] });
-      try {
-        for await (const event of agent.stream(payload.prompt)) {
-          if (
-            event.type === 'modelStreamUpdateEvent' &&
-            event.event?.type === 'modelContentBlockDeltaEvent' &&
-            event.event.delta?.type === 'textDelta'
-          ) {
-            yield { data: event.event.delta.text };
-          }
-        }
-      } catch (error) {
-        agent.loadSnapshot(snapshot);
-        throw error;
-      }
-    },
+    process: (payload, context) => dispatch(payload, context?.sessionId ?? 'default-session', streamPrompt),
   },
 });
 

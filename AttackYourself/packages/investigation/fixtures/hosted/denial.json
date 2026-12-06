@@ -1,0 +1,8 @@
+{
+  "synthetic": true,
+  "worldRevision": "synthetic-alert-demo/v1",
+  "eventId": "demo-read-001",
+  "operation": "s3:GetObject",
+  "outcome": "AccessDenied",
+  "expectedRule": "Record an alert receipt for this denied read."
+}

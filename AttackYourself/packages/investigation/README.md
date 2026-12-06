@@ -12,6 +12,8 @@ Deployable separately from AgentCore, the AWS unit consumes existing scoped Clou
 
 The independent `StackDescription` stack publishes an hourly, versioned S3 descriptor of direct Lambda functions and buckets in one selected CloudFormation stack. [Selection and reader instructions](aws-runtime/README.md#reading-a-cloudformation-stack-description)
 
+The `HostedInvestigationDemo` stack checks a pinned synthetic alert snapshot after a reviewer signs the agent's proposed comparison. The case journal stores the prediction, approval and observed result for a fresh session. [Packaging, binding and signed smoke procedure](hosted/README.md)
+
 ## Standing question across two World revisions
 
 One synthetic question follows the order-worker Lambda execution role, `s3:GetObject` and the `lab-orders-example/*` object scope through two pinned policy revisions. Run it from this package with Node.js 22+. Choose a new trace directory with an existing parent.

@@ -8,11 +8,14 @@
     "build": "tsc",
     "start": "node dist/main.js",
     "dev": "tsx watch main.ts",
+    "test:hosted": "npm run build && node --test dist/hosted/tests/*.test.js",
     "test:world": "npm run build && node --test dist/semantic-world/tests/*.test.js",
     "demo:world": "npm run build && node dist/semantic-world/demo.js",
     "demo:lambda-world": "npm run build && node dist/semantic-world/demo-lambda.js"
   },
   "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "3.1149.0",
+    "@aws-sdk/client-s3": "3.1183.0",
     "@modelcontextprotocol/sdk": "^1.25.2",
     "@opentelemetry/api": "^1.9.0",
     "@strands-agents/sdk": "^1.5.0",

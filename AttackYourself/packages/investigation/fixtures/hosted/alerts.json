@@ -1,0 +1,8 @@
+{
+  "synthetic": true,
+  "worldRevision": "synthetic-alert-demo/v1",
+  "coverage": "Synthetic alert receipts in the declared snapshot only.",
+  "receipts": [
+    { "eventId": "demo-read-001", "worldRevision": "synthetic-alert-demo/v1", "alertId": "demo-alert-001" }
+  ]
+}
