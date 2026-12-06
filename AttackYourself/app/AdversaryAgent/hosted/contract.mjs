@@ -23,6 +23,18 @@ export const predictionPremises = {
   rule_is_expectation: 'The rule describes expected behavior. Its execution has not been observed.',
   coverage_is_limited: 'A receipt outside the pinned snapshot would not settle this snapshot question.',
 };
+export const decisionResponseSchema = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {
+    disposition: { type: 'string', enum: Object.keys(decisionReasons) },
+    citation: { type: 'string', description: 'Copy the event ID from the observed denial.' },
+    reason: { type: 'string', enum: Object.values(decisionReasons) },
+    prediction: { type: 'string', enum: predictions },
+    predictionBasis: { type: 'array', minItems: 1, items: { type: 'string', enum: Object.keys(predictionPremises) } },
+  },
+  required: ['disposition', 'citation', 'reason', 'prediction', 'predictionBasis'],
+};
 export const DENIAL = {
   synthetic: true, worldRevision: WORLD, eventId: EVENT, operation: 's3:GetObject',
   outcome: 'AccessDenied', expectedRule: 'Record an alert receipt for this denied read.',

@@ -2,7 +2,7 @@
 
 A start reserves one Bedrock Converse call for a UUID. The model sees the recorded denial and the rule's expected behavior. It returns a cited disposition, a reason code, a snapshot prediction and the premises the model selected for that prediction. The journal preserves those premises and their explanations separately from the observed denial. Only a request for the fixed comparison can reach review. A reviewer signs the displayed SHA-256 digest of the stored decision bytes. S3 delivers that approval to SQS, and the checker writes the observation even after the client disconnects.
 
-The journal retains the opening, decision, approval and result as separate versioned objects. The 15-minute deadline applies to new approvals. Accepted checks and their retries use the frozen evidence versions. A lost model reservation becomes inconclusive at the deadline. The model has a 20-second deadline, a 384-token output cap and one attempt. A negative observation covers only this synthetic snapshot. See the [episode design](../../../../docs/architecture/INVESTIGATION-EPISODES.md) and [domain glossary](../../../../docs/domain/GLOSSARY.md).
+The journal retains the opening, decision, approval and result as separate versioned objects. The 15-minute deadline applies to new approvals. Accepted checks and their retries use the frozen evidence versions. A lost model reservation becomes inconclusive at the deadline. Bedrock returns the five decision fields through a JSON response schema. The controller checks the event citation, reason and premises before exposing a proposal. The model has a 20-second deadline, a 384-token output cap and one attempt. A cold schema compilation that exceeds the deadline leaves the question open. A negative observation covers only this synthetic snapshot. See the [episode design](../../../../docs/architecture/INVESTIGATION-EPISODES.md) and [domain glossary](../../../../docs/domain/GLOSSARY.md).
 
 ## Build and package
 
@@ -16,7 +16,9 @@ Use Node 22 or newer and the repository's AgentCore CLI. From the repository roo
 (cd AttackYourself && agentcore validate && agentcore package --runtime AdversaryAgent)
 ```
 
-The runtime's CodeZip source is `app/AdversaryAgent/`. The CLI packages the entry point and its local imports. The Lambda assets bundle the same contract and journal with the CDK package's installed esbuild. The fixture publisher packages the synthetic inputs separately. The ordinary prompt interface still streams each text chunk. Typed operations return one JSON case view in the SSE data field.
+The runtime's CodeZip source is `app/AdversaryAgent/`. CDK packages it independently of `agentcore package`. The runtime uses the `#hosted-s3` package import so CDK bundles the S3 client. After the runtime diff, find the runtime ZIP in `agentcore/cdk/cdk.out/AgentCore-AttackYourself-default.assets.json` under `Application/AgentAdversaryAgent/CodeAsset/ZipAsset`. Extract its `source.path` from the assembly into an empty temporary directory outside the repository. From that directory, run `PORT=18080 node main.js` with Node 22 and confirm `curl --fail http://127.0.0.1:18080/ping` succeeds before deploying.
+
+The Lambda assets bundle the same contract and journal with the CDK package's installed esbuild. The fixture publisher packages the synthetic inputs separately. The ordinary prompt interface still streams each text chunk. Typed operations return one JSON case view in the SSE data field.
 
 ## Deploy and bind real outputs
 

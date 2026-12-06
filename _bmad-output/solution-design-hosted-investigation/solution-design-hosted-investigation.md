@@ -10,15 +10,38 @@ sources:
   - ../../AttackYourself/app/AdversaryAgent/main.ts
   - ../../AttackYourself/packages/investigation/README.md
   - ../../AttackYourself/agentcore/cdk/lambda/descriptor-reader/reader.mjs
+  - ../../AttackYourself/app/AdversaryAgent/hosted/runtime.ts
+  - ../../AttackYourself/app/AdversaryAgent/hosted/journal.mjs
+  - ../../AttackYourself/agentcore/cdk/lib/hosted-investigation-stack.ts
+  - ../plan-hosted-investigation.md
 ---
 
 # A service-hosted Investigation Episode
 
 ## Executive summary
 
-Build one investigation a portfolio reviewer can follow from clue to conclusion. A recorded S3 read in a synthetic World reports `AccessDenied`. A detection rule in that World is expected to produce an alert. **Did monitoring record an alert for this particular event?** The Adversary Agent uses Bedrock to identify what the denial establishes, what is still unknown, and which evidence would settle the question. After a human approves the check, a Lambda in the service’s AWS environment compares the event with a pinned alert receipt. The investigator can retrieve both the prediction and the observed result in a fresh AgentCore session.
+The hosted investigation starts with a denied S3 read and one question. **Does the alert snapshot contain a receipt for that particular denial?** The agent sees the recorded denial and the rule that predicts an alert. It can make a prediction on that basis. Establishing what the snapshot contains takes a separate, reviewer-approved check.
 
-The service executes a real AWS-hosted workflow against labelled synthetic evidence. Its successful completion demonstrates investigation continuity and evidence handling. A claim about a customer's detector would require evidence from that detector.
+### Reading the six JSON files
+
+Think of a continuous integration (CI) pipeline checking a saved test report. A failed test event tells an engineer which entry to expect in the report. The engineer writes down that expectation before opening the report. A reviewer approves the comparison, and a worker reads the report and records the verdict. Here the engineer's prediction comes from Bedrock, the approval is signed with AWS KMS, and the worker is a Lambda function.
+
+One versioned S3 bucket holds two kinds of record. The two objects under `world/v1/` are synthetic evidence that the stack publishes before any case starts. The four objects under `cases/<caseId>/` form the journal of a completed investigation. Read them in the order below to see what each participant knew at the time.
+
+| S3 object | CI counterpart | Meaning in the completed case |
+| --- | --- | --- |
+| `world/v1/denial.json` | Failed test event | The fixture records `AccessDenied` for the `s3:GetObject` event `demo-read-001`. Its `expectedRule` says a denial should generate an alert. Whether that happened is the open question. |
+| `cases/<caseId>/opened.json` | Run manifest | AgentCore records the question, event ID, World revision, deadline and exact S3 versions of both inputs. To *pin* a source means to name its object key and version together, so a later update to that key cannot change the evidence for this case. |
+| `cases/<caseId>/decision.json` | Proposed assertion | Bedrock chose `request_receipt` and predicted `match_expected`. AgentCore validated and saved the decision. The `citation` points to the denial the model saw. The `missingEvidence` field identifies the alert snapshot the checker would need to read. |
+| `cases/<caseId>/approval.json` | Signed approval for one job | The reviewer signed the SHA-256 digest of the stored decision. The approval Lambda verified the signature with KMS and recorded the reviewer, digest, decision version and acceptance time. This write triggers the check. |
+| `world/v1/alerts.json` | Saved test report | After approval, the checker reads the pinned snapshot. It searches the receipts for **both** the event ID and the World revision. The fixture already contained receipt `demo-alert-001` for that pair when the case opened. |
+| `cases/<caseId>/result.json` | Test result | The checker wrote `observation.outcome = matched` and the alert ID it found. It also wrote `comparison = supports` because the model had predicted a match. The cited source versions and Lambda invocation ID identify the inputs and execution behind that verdict. |
+
+**Why the client can disconnect.** When S3 stores `approval.json`, it sends an event to Amazon SQS. The queue delivers the job to the checker Lambda. At that point the checker has everything it needs in S3. A fresh AgentCore session can later use the case ID to return the saved prediction and result without another Bedrock call.
+
+**What happened in AWS.** On December 6, 2026, the checker recorded the match **2.190 seconds after approval** for case `25576ac2-3d5a-4b73-9235-ce16a5119d8b`. The operator observed the result in S3 before resuming in a fresh session. Repeating approval and resume returned the same versions. This answers what the synthetic snapshot contained. Assessing a production detector would require that detector's evidence. [Live verification and receipts](../plan-hosted-investigation.md#live-verification-on-2026-12-06)
+
+An earlier case, `ef1e107f-c124-4afa-ace1-bf36a4d59c23`, illustrates why some folders have only two files. Its model reply failed validation, so the runtime saved `leave_open` with reason `invalid_decision`. The case ended with `opened.json` and `decision.json`. A valid proposal is required to reach approval. [Decision and journal logic](../../AttackYourself/app/AdversaryAgent/hosted/journal.mjs)
 
 ## Problem and constraints
 
@@ -47,13 +70,13 @@ flowchart LR
         Q["SQS<br/>approved checks"]
         R["Lambda runner<br/>correlate one event"]
         A -->|"reason about the clue"| B
-        A -->|"read denial event"| W
+        W -->|"pinned denial event"| A
         A <-->|"record inquiry / resume by ID"| J
         G -->|"verify proposal and record approval"| J
         G -->|"verify digest signature"| K
         J -->|"approval objects only"| Q
         Q --> R
-        R -->|"read pinned alert snapshot"| W
+        W -->|"pinned denial and alert snapshot"| R
         R -->|"append observed result"| J
     end
     U -->|"start or resume"| A
@@ -61,7 +84,7 @@ flowchart LR
     U -->|"submit signed approval"| G
 ```
 
-The World objects and journal prefixes may share one private, versioned bucket. The agent application reads the initial observation and case records. Only the checker can read the underlying alert snapshot at runtime. Only the approval handler can create approval records, and only the checker can publish check results. The application supplies Bedrock with typed evidence fields and validates its structured response. The investigation branch exposes zero action tools to the model.
+The demo stack stores the World objects and journal in one private, versioned bucket. The agent application reads the initial observation and case records. Only the checker can read the underlying alert snapshot at runtime. Only the approval handler can create approval records, and only the checker can publish check results. The application supplies Bedrock with typed evidence fields and validates its structured response. The investigation branch exposes zero action tools to the model. [Hosted stack](../../AttackYourself/agentcore/cdk/lib/hosted-investigation-stack.ts) · [Runtime dispatch and Bedrock request](../../AttackYourself/app/AdversaryAgent/hosted/runtime.ts)
 
 ## Integration and data flows
 
@@ -69,18 +92,20 @@ The World objects and journal prefixes may share one private, versioned bucket. 
 sequenceDiagram
     actor U as Operator
     participant A as AgentCore investigator
-    participant J as Case journal
+    participant J as Versioned S3 bucket
     participant G as Approval handler
     participant R as Hosted checker
     U->>A: Start case in session A
-    A->>J: Save question, event citation, prediction and missing evidence
+    A->>J: Write opened.json and read the pinned denial
+    A->>J: Save the validated Bedrock prediction in decision.json
     A-->>U: Show proposed receipt check, case ID and digest
     U->>G: Approve case ID with reviewer-signed digest
-    G->>J: Conditionally create approval
+    G->>J: Conditionally create approval.json
     G-->>U: Accepted, safe to disconnect
     J-->>R: Approval notification via SQS
-    R->>R: Compare event ID and World in pinned receipt
-    R->>J: Save result, citations and comparison with prediction
+    R->>J: Read the recorded approval and both pinned inputs
+    R->>R: Match event ID and World revision
+    R->>J: Write result.json with the observation and comparison
     U->>A: Resume case in fresh session B
     A->>J: Load original inquiry and recorded outcome
     A-->>U: Return conclusion, evidence and remaining uncertainty
@@ -89,7 +114,7 @@ sequenceDiagram
 | Interface | Contract for the first implementation |
 | --- | --- |
 | **Start** | Add a validated `startInvestigation` variant to the runtime with a UUID client request ID. For this single-operator demo it is also the investigation ID. The server selects the World revision and fixed question. Reusing the ID returns the existing case. |
-| **Decide** | Give Bedrock the observed denial, the rule's expected behavior, and the available source descriptions. Require a short rationale, cited observation, falsifiable prediction, and one disposition: conclude, leave a named question open, or request the alert receipt. The controller checks citations and required evidence. A detection claim requires a matching receipt. An unsupported claim or malformed response leaves the question open with a reason. |
+| **Decide** | Bedrock receives the denial, the rule's expected behavior and a description of the available evidence. Its JSON response gives a disposition, citation, reason code, prediction and selected premises. The controller validates these and records their explanations. The model can conclude that the read was denied, leave the alert question open, or request the receipt check. A detection claim requires a matching receipt. An invalid reply leaves the question open. |
 | **Approve** | `POST /investigations/{id}/approval` accepts the displayed proposal digest and its signature. API Gateway authenticates the HTTP request with AWS IAM. The handler verifies the signature over the digest using the dedicated reviewer key. Only the designated role may sign with this key. For a verified repeat, return the original receipt even after expiry. For a new approval, verify the pending disposition, stored proposal bytes, World revision and deadline. Record the verified reviewer role, digest, version and time before returning success. A stale digest returns a conflict. |
 | **Check** | The only job compares the scoped `eventId` and World revision with entries in the declared alert snapshot. A match records `matched` and its alert ID. A valid snapshot without a match records `no_match_in_snapshot` and its coverage. An unavailable source records an evidence gap after bounded retries. Each disposition has different wording on resume. |
 | **Resume** | A validated `resumeInvestigation` variant accepts only the case ID. The application loads the durable records and returns the original question, cited prediction, approval status, observed outcome, and whether the observation supports, contradicts, or leaves the prediction unresolved. A pending approval or check is a readable state. Resume needs no further model call. |
@@ -137,4 +162,4 @@ The metered work per case is one bounded Bedrock decision, small S3 objects, an 
 
 ## Open questions
 
-The fixture and two-minute smoke window are proposed defaults. Before a live deployment the operator supplies the reviewer principal and confirms the target account and Region in the reviewed diff. Connecting a real alert source is a later design decision requiring a source owner, event correlation field, and statement of coverage.
+The verified demo used the fixed fixture and two-minute observation window. Connecting a real alert source is a later design decision requiring a source owner, event correlation field, and statement of coverage.

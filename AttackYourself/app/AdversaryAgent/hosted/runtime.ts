@@ -1,7 +1,8 @@
 import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-runtime';
-import * as s3 from '@aws-sdk/client-s3';
+// AgentCore's CDK packager externalizes bare S3 imports. This package import bundles the installed client.
+import * as s3 from '#hosted-s3';
 import { z } from 'zod';
-import { decisionReasons, predictionPremises, predictions, QUESTION } from './contract.mjs';
+import { decisionReasons, decisionResponseSchema, predictionPremises, QUESTION } from './contract.mjs';
 import { resume, start } from './journal.mjs';
 import { bindings, s3Store } from './s3.mjs';
 
@@ -12,14 +13,17 @@ export const requestSchema = z.union([
 ]);
 
 const bedrock = new BedrockRuntimeClient({ maxAttempts: 1 });
-async function infer(denial: unknown) {
+export async function inferDecision(denial: unknown) {
   const response = await bedrock.send(new ConverseCommand({
     modelId: 'global.anthropic.claude-sonnet-4-6',
-    system: [{ text: 'Investigate one synthetic recorded denial. Return only a JSON object. Choose whether to seek approval for the receipt check, leave the question open, or conclude only the read was denied. Treat the rule as an expectation. Use the matching reason code to explain your choice and make a falsifiable snapshot prediction. For predictionBasis select one to three distinct premise codes that explain your prediction.' }],
+    system: [{ text: 'Investigate one synthetic recorded denial. Choose whether to seek approval for the receipt check, leave the question open, or conclude only the read was denied. Treat the rule as an expectation. Use the matching reason code and make a falsifiable snapshot prediction. For predictionBasis select one to three distinct premise codes that explain your prediction.' }],
     messages: [{ role: 'user', content: [{ text: JSON.stringify({ question: QUESTION, denial,
       availableSource: 'A version-pinned synthetic alert snapshot can be compared after reviewer approval.',
-      requiredFields: { disposition: Object.keys(decisionReasons), citation: 'the observed event ID', reason: decisionReasons, prediction: predictions, predictionBasis: predictionPremises },
+      reasonForDisposition: decisionReasons, predictionPremises,
     }) }] }],
+    outputConfig: { textFormat: { type: 'json_schema', structure: {
+      jsonSchema: { name: 'alert_receipt_decision', schema: JSON.stringify(decisionResponseSchema) },
+    } } },
     inferenceConfig: { maxTokens: 384 },
   }), { abortSignal: AbortSignal.timeout(20000) });
   const blocks = response.output?.message?.content;
@@ -34,7 +38,7 @@ export async function investigate(payload: Extract<z.infer<typeof requestSchema>
   const store = s3Store(config, s3);
   const began = Date.now();
   const result = payload.operation === 'startInvestigation'
-    ? await start(store, payload.requestId, config.refs, infer)
+    ? await start(store, payload.requestId, config.refs, inferDecision)
     : await resume(store, payload.investigationId);
   console.info(JSON.stringify({ caseId: result.opened.caseId, sessionId, durationMs: Date.now() - began,
     disposition: result.status, sources: result.opened.sources }));

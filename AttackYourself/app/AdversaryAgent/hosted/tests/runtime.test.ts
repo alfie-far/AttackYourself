@@ -1,8 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dispatch, requestSchema } from '../runtime.js';
+import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-runtime';
+import { DENIAL } from '../contract.mjs';
+import { dispatch, inferDecision, requestSchema } from '../runtime.js';
 
 const id = '08334887-218e-42af-8840-832143050164';
+
+test('sends Bedrock a closed response schema that permits all three investigation dispositions', async t => {
+  const answer = { disposition: 'leave_open', citation: DENIAL.eventId, reason: 'missing_receipt',
+    prediction: 'no_match_expected', predictionBasis: ['coverage_is_limited'] };
+  const send = t.mock.method(BedrockRuntimeClient.prototype, 'send', async (command: ConverseCommand) => {
+    const format = command.input.outputConfig?.textFormat;
+    assert.equal(format?.type, 'json_schema');
+    const schema = JSON.parse(format?.structure?.jsonSchema?.schema ?? 'null');
+    assert.equal(schema.additionalProperties, false);
+    assert.deepEqual(schema.required.toSorted(), Object.keys(answer).sort());
+    assert.deepEqual(Object.keys(schema.properties).sort(), schema.required.toSorted());
+    assert.deepEqual(schema.properties.disposition.enum.toSorted(), ['conclude', 'leave_open', 'request_receipt']);
+    return { stopReason: 'end_turn', output: { message: { content: [{ text: JSON.stringify(answer) }] } } };
+  });
+  assert.deepEqual(await inferDecision(DENIAL), answer);
+  assert.equal(send.mock.callCount(), 1);
+});
 
 test('typed operations cannot fall back to prompt invocation with missing or additional fields', () => {
   for (const payload of [

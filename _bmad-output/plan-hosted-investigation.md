@@ -86,3 +86,18 @@ The agent and CDK packages passed clean installs and builds. The investigation s
 
 
 Run npm ci and npm run build in both Node packages, plus CDK npm test and local synth for the new stack. Run the investigation package test suite and the agent's World tests. Validate AgentCore JSON if changed. Independently exercise the complete case flow with deterministic local fixtures. A live AWS smoke requires a deployment, reviewer role and observed receipts.
+
+## Live verification on 2026-12-06
+
+In account `610034861450`, Region `ap-southeast-2`, `HostedInvestigationDemo` reached `CREATE_COMPLETE` and the existing AgentCore runtime served version 12 on its `DEFAULT` endpoint. The build started from commit `14a7240`. Two follow-up changes were required. The CDK runtime ZIP now bundles its S3 client, and Bedrock receives a closed JSON response schema. Version 9 failed during startup and rolled back. Version 11 preserved an invalid model reply as an open question in case `ef1e107f-c124-4afa-ace1-bf36a4d59c23`.
+
+In case `25576ac2-3d5a-4b73-9235-ce16a5119d8b`, the model predicted a match. The reviewer signed the decision. The checker found synthetic receipt `demo-alert-001` and recorded the result 2.190 seconds after approval. The operator observed the result in S3 before resuming in a fresh runtime session. Repeat approval and resume returned the original versions. The journal had one version each for the opening, decision, approval and result.
+
+| Receipt | Value |
+| --- | --- |
+| Journal and case prefix | `s3://hostedinvestigationdemo-journalae8c44b2-3h2z89wr5bsz/cases/25576ac2-3d5a-4b73-9235-ce16a5119d8b/` |
+| Approval version | `CQ9dUecPCidyCysALdIOLo9j4FoctUuS` |
+| Result version | `iyuMDe25mB.TLwMG927HfY3lQny4Ecn5` |
+| Checker Lambda invocation | `d17a8624-92c8-5305-9ee6-e5aba1f30081` |
+
+The operator identity outside the reviewer role received `AccessDenied` from KMS and HTTP 403 from the approval API. The checker log recorded the result version and invocation ID. The failure queue reported zero visible and in-flight messages, and its alarm was `OK`. The ordinary prompt interface streamed successfully. A separate prompt returned the static simulation description, and the gateway Lambda logged one invocation during that request.

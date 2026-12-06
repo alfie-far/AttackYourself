@@ -4,6 +4,9 @@
   "description": "AgentCore Runtime Application using Strands TypeScript SDK",
   "private": true,
   "type": "module",
+  "imports": {
+    "#hosted-s3": "@aws-sdk/client-s3"
+  },
   "scripts": {
     "build": "tsc",
     "start": "node dist/main.js",

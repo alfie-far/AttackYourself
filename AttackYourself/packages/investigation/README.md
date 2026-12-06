@@ -12,7 +12,7 @@ Deployable separately from AgentCore, the AWS unit consumes existing scoped Clou
 
 The independent `StackDescription` stack publishes an hourly, versioned S3 descriptor of direct Lambda functions and buckets in one selected CloudFormation stack. [Selection and reader instructions](aws-runtime/README.md#reading-a-cloudformation-stack-description)
 
-The `HostedInvestigationDemo` stack checks a pinned synthetic alert snapshot after a reviewer signs the agent's proposed comparison. The case journal stores the prediction, approval and observed result for a fresh session. [Packaging, binding and signed smoke procedure](hosted/README.md)
+The `HostedInvestigationDemo` stack checks a pinned synthetic alert snapshot after a reviewer signs the agent's proposed comparison. The case journal stores the prediction, approval and observed result for a fresh session. [How to read the six JSON files](../../../_bmad-output/solution-design-hosted-investigation/solution-design-hosted-investigation.md#reading-the-six-json-files) · [Packaging, binding and signed smoke procedure](hosted/README.md)
 
 ## Standing question across two World revisions
 
