@@ -201,17 +201,11 @@ npm run build
 
 ## Commits
 
-Changes are not committed automatically. Ask explicitly in ordinary
-language when you want completed work committed or published as a PR, for example:
-
-```text
-Commit the model-backed investigation changes and open a PR.
-```
-
-No special `COMMIT:` directive or formatting is required. Discussion of
-possible commits alone is not authorisation. Commits follow Conventional
-Commits; the safeguards for reviewing the exact diff and excluding unrelated
-changes remain in [`AGENTS.md`](./AGENTS.md).
+When you request a repository change, the agent can commit the work on a
+branch and open or update a PR against `main` without asking again. You can
+ask for a different base branch, local changes only or a patch. Merging and
+deployment remain separate decisions. See the [commit workflow](./AGENTS.md#commit-workflow)
+for review, testing and commit requirements.
 
 ## Configuration and deployment
 
