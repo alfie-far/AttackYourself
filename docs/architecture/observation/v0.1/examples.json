@@ -1,0 +1,119 @@
+[
+  {
+    "schemaVersion": "0.1",
+    "id": "obs-100",
+    "worldRef": "lab@7",
+    "kind": "state",
+    "subject": "deployment.stack:s1",
+    "related": [{ "role": "target", "ref": "storage.bucket:b1" }],
+    "occurredAt": null,
+    "observedAt": "2026-12-06T09:00:00.000Z",
+    "ingestedAt": "2026-12-06T09:00:02Z",
+    "source": { "kind": "aws.cloudformation", "reference": "fixture:inventory@1" },
+    "facts": { "category": "inventory" },
+    "coverage": {
+      "scope": "direct-stack-lambda-and-s3",
+      "status": "complete",
+      "limitations": ["One unsupported row omitted", "No role configuration or event history"]
+    },
+    "detail": {
+      "schema": "aws.cloudformation.inventory@1",
+      "data": { "lambda": 0, "s3": 1, "unsupportedRowCount": 1 }
+    }
+  },
+  {
+    "schemaVersion": "0.1",
+    "id": "obs-101",
+    "worldRef": "lab@7",
+    "kind": "activity",
+    "subject": "identity.role:r1",
+    "related": [{ "role": "container", "ref": "deployment.stack:s1" }],
+    "occurredAt": "2026-12-06T09:15:00Z",
+    "observedAt": "2026-12-06T10:02:00Z",
+    "ingestedAt": "2026-12-06T10:02:03Z",
+    "source": { "kind": "aws.cloudformation", "reference": "fixture:role-event@1" },
+    "facts": { "category": "identity", "action": "update", "outcome": "succeeded" },
+    "coverage": {
+      "scope": "single-stack-event",
+      "limitations": ["No policy contents or final deployment outcome"]
+    },
+    "detail": {
+      "schema": "aws.cloudformation.stack-event@1",
+      "data": {
+        "EventId": "event-17",
+        "LogicalResourceId": "ReportingRole",
+        "ResourceType": "AWS::IAM::Role",
+        "ResourceStatus": "UPDATE_COMPLETE"
+      }
+    }
+  },
+  {
+    "schemaVersion": "0.1",
+    "id": "obs-102",
+    "worldRef": "lab@7",
+    "kind": "activity",
+    "subject": "storage.object:o7",
+    "related": [
+      { "role": "actor", "ref": "identity.session:p2" },
+      { "role": "container", "ref": "storage.bucket:b1" }
+    ],
+    "occurredAt": "2026-12-06T09:20:00Z",
+    "observedAt": "2026-12-06T09:25:00Z",
+    "ingestedAt": "2026-12-06T09:25:03Z",
+    "source": { "kind": "aws.cloudtrail", "reference": "fixture:object-read@1" },
+    "facts": { "category": "access", "action": "read", "outcome": "denied" },
+    "coverage": { "scope": "single-request" },
+    "detail": {
+      "schema": "aws.cloudtrail.get-object@1",
+      "data": { "eventName": "GetObject", "errorCode": "AccessDenied" }
+    }
+  },
+  {
+    "schemaVersion": "0.1",
+    "id": "obs-103",
+    "worldRef": "lab@7",
+    "kind": "state",
+    "subject": "storage.bucket:b1",
+    "related": [],
+    "occurredAt": null,
+    "observedAt": "2026-12-06T09:32:00Z",
+    "ingestedAt": "2026-12-06T09:32:02Z",
+    "source": { "kind": "aws.config", "reference": "fixture:bucket-config@1" },
+    "facts": { "category": "configuration" },
+    "coverage": {
+      "scope": "single-configuration-item",
+      "status": "partial",
+      "limitations": ["Item metadata only. Bucket policy was not collected."]
+    },
+    "detail": {
+      "schema": "aws.config.configuration-item@1",
+      "data": {
+        "resourceType": "AWS::S3::Bucket",
+        "configurationItemStatus": "OK",
+        "configurationItemCaptureTime": "2026-12-06T09:30:00Z"
+      }
+    }
+  },
+  {
+    "schemaVersion": "0.1",
+    "id": "obs-104",
+    "worldRef": "lab@7",
+    "kind": "state",
+    "subject": "deployment.stack:s1",
+    "related": [{ "role": "target", "ref": "storage.bucket:b1" }],
+    "occurredAt": null,
+    "observedAt": "2026-12-06T10:00:00.000Z",
+    "ingestedAt": "2026-12-06T10:00:02Z",
+    "source": { "kind": "aws.cloudformation", "reference": "fixture:inventory@2" },
+    "facts": { "category": "inventory" },
+    "coverage": {
+      "scope": "direct-stack-lambda-and-s3",
+      "status": "complete",
+      "limitations": ["One unsupported row omitted", "No role configuration or event history"]
+    },
+    "detail": {
+      "schema": "aws.cloudformation.inventory@1",
+      "data": { "lambda": 0, "s3": 1, "unsupportedRowCount": 1 }
+    }
+  }
+]

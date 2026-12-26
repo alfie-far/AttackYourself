@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AttackYourself Observation v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "id", "worldRef", "kind", "subject", "related",
+    "occurredAt", "observedAt", "ingestedAt", "source", "facts", "coverage"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "0.1" },
+    "id": { "$ref": "#/$defs/token" },
+    "worldRef": { "$ref": "#/$defs/revision" },
+    "kind": { "enum": ["state", "activity", "relationship", "measurement", "report"] },
+    "subject": { "$ref": "#/$defs/entity" },
+    "related": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "ref"],
+        "properties": {
+          "role": { "enum": ["actor", "target", "container", "owner", "dependency"] },
+          "ref": { "$ref": "#/$defs/entity" }
+        }
+      }
+    },
+    "occurredAt": { "anyOf": [{ "$ref": "#/$defs/time" }, { "type": "null" }] },
+    "observedAt": { "$ref": "#/$defs/time" },
+    "ingestedAt": { "$ref": "#/$defs/time" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "reference"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/token" },
+        "reference": {
+          "description": "Versioned reference to one preserved record in this World.",
+          "$ref": "#/$defs/revision"
+        }
+      }
+    },
+    "facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category"],
+      "properties": {
+        "category": { "enum": ["identity", "access", "configuration", "network", "inventory", "security"] },
+        "action": { "enum": ["create", "read", "update", "delete", "execute", "connect"] },
+        "outcome": { "enum": ["succeeded", "denied", "failed", "unknown"] }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope"],
+      "properties": {
+        "scope": { "$ref": "#/$defs/token" },
+        "status": { "enum": ["complete", "partial", "failed", "unknown"] },
+        "limitations": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "\\S" }
+        }
+      },
+      "if": { "required": ["status"], "properties": { "status": { "enum": ["partial", "failed"] } } },
+      "then": { "required": ["limitations"], "properties": { "limitations": { "minItems": 1 } } }
+    },
+    "detail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "data"],
+      "properties": {
+        "schema": { "$ref": "#/$defs/revision" },
+        "data": { "type": "object" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "const": "activity" } } },
+      "then": { "properties": { "facts": { "required": ["action", "outcome"] } } }
+    },
+    {
+      "if": {
+        "properties": {
+          "coverage": { "required": ["status"], "properties": { "status": { "const": "failed" } } }
+        }
+      },
+      "then": {
+        "properties": {
+          "kind": { "const": "report" },
+          "facts": { "required": ["outcome"], "properties": { "outcome": { "const": "failed" } } }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "token": { "type": "string", "minLength": 1, "not": { "pattern": "\\s" } },
+    "revision": { "$ref": "#/$defs/token", "pattern": "^[^@]+@[1-9][0-9]*$" },
+    "entity": { "$ref": "#/$defs/token", "pattern": "^[a-z][a-z0-9.-]*:.+$" },
+    "time": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
+    }
+  }
+}

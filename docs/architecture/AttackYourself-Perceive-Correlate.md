@@ -1,8 +1,8 @@
 # AttackYourself | Perceive, Correlate and the handoff to Investigate
 
-**Project record · 25 December 2026 · Sydney**
+**Project record · 26 December 2026 · Sydney**
 
-[Start here](#start-here) · [Decisions](#decisions-and-open-choices) · [Memory](#how-the-investigator-uses-memory) · [AWS baseline](#sydney-deployment-record) · [Acceptance](#evidence-required-before-we-call-it-ready) · [Next session](#next-session)
+[Start here](#start-here) · [Decisions](#decisions-and-open-choices) · [Observation v0.1](./observation/v0.1/README.md) · [Memory](#how-the-investigator-uses-memory) · [AWS baseline](#sydney-deployment-record) · [Acceptance](#evidence-required-before-we-call-it-ready) · [Next session](#next-session)
 
 ## Start here
 
@@ -12,7 +12,7 @@
 
 The [field notes](./AttackYourself-Field-Notes.md#the-six-stage-loop) illustrate the agentic security operating model. Security cognition sits at its centre. Knowledge gives observations meaning. Context fixes the subject and time. Memory recalls earlier work. Evidence supports or challenges a claim. Policy and governance determine what the system may do.
 
-**Next up is Reconnaissance, inside Perceive.** Design the smallest reusable way to collect a snapshot and an event, save their evidence and report any gaps. Start with the deployed CloudFormation collector. Keep collection useful when the investigator is offline.
+**26 December design decision.** Reconnaissance uses [Observation Contract v0.1](./observation/v0.1/README.md). Its schema and local examples cover snapshots and events. The next proof is to replay pinned CloudFormation evidence through two readers while the investigator is offline. The deployed publisher and its `environment.json` v1 format are unchanged.
 
 **Current milestone.** After the operator disconnects, two consumers can use the same versioned observations. A deterministic rule can connect a material change to an earlier assessment and decide whether to open one bounded AgentCore investigation. A reviewer can reconstruct the decision from its inputs and retrieve the outcome in a fresh session without another inference.
 
@@ -20,15 +20,15 @@ The [field notes](./AttackYourself-Field-Notes.md#the-six-stage-loop) illustrate
 
 ## Decisions and open choices
 
-These notes consolidate the AWS architecture review and the follow-up design discussion. The directions below guide planning. Specific service choices, thresholds and tests remain proposals until agreed and demonstrated.
+The observation contract and the memory responsibilities below are accepted design choices. The [deployment record](#sydney-deployment-record) reports the last AWS inspection. Other service choices, budgets and activation thresholds remain open.
 
 | Topic | Direction | What to revisit |
 |---|---|---|
 | 1 · Planning | Start each planning session with what is deployed, what runs on demand, what exists only in code and what is missing. | Record the date, Region, code revision and evidence for any status change. |
-| 2 · Perceive | **Reconnaissance** is the common interface for authorised collection. Community adapters should work with the same consumers. | Agree the first pair of sources, coverage and failure semantics. |
+| 2 · Perceive | **Reconnaissance** preserves the same core fields across sources. A versioned detail profile carries specialist meaning. | Prove the contract on pinned stack inventories and events, including incomplete captures. |
 | 3 · Correlate | Centre the analysis on critical resources and the assumptions behind existing conclusions. | Prove that a meaningful change triggers reassessment while an unrelated edit does not. |
 | 4 · Investigate | Use an explicit, bounded workflow first. The existing count reader is a connectivity experiment. | Choose orchestration according to branching, recovery and review needs. |
-| 5 · Security cognition | Make evidence, case progress, decisions and optional agent recall separate responsibilities. | Compare recall with a no-memory baseline before adopting managed memory. |
+| 5 · Security cognition | Use versioned S3 evidence, a case journal and dependency index, DynamoDB checkpoints and optional AgentCore Memory for recall. | Evaluate episodic recall against `NoMemory` before enabling it. |
 | 6 · Readiness | Use one repeatable demonstration for engineering acceptance, lectures and community updates. | Keep measured behaviour separate from proposals. |
 | 7 · Focus | Finish the path through the handoff to Investigate. | Defer features that do not improve that path or its verification. |
 
@@ -36,7 +36,11 @@ These notes consolidate the AWS architecture review and the follow-up design dis
 
 ### Perceive owns Reconnaissance
 
-**Reconnaissance** is the extensible collection of defensive observations from authorised sources. The deployed CloudFormation collector is the first implementation. A community adapter should be able to supply new evidence without knowing which investigations will eventually consume it. Each observation needs a subject, source, time, scope, version or event identity, coverage and a reference to the evidence.
+**Reconnaissance** collects defensive observations from authorised sources. The existing CloudFormation publisher supplies the first inventory input. A community adapter should be able to supply new evidence without knowing which investigations will eventually consume it.
+
+> An observation is an immutable, time-bound, attributable record of something a source reported about one or more identifiable entities, within a known scope and subject to known limitations.
+
+The [shared fields](./observation/v0.1/README.md#what-producers-supply) let a general reader connect records using the World revision and entity references. A specialist reads `detail.schema` and `detail.data` and can verify them against the pinned source. Classifications, correlations, inferences and conclusions live in their own records. A new rule can reinterpret yesterday's evidence without rewriting it.
 
 | Planned source | Question it can help answer |
 |---|---|
@@ -45,7 +49,7 @@ These notes consolidate the AWS architecture review and the follow-up design dis
 | [API Gateway access logs](https://docs.aws.amazon.com/apigateway/latest/developerguide/set-up-logging.html), optional | Which requests and outcomes were logged at the API boundary? |
 | [AWS WAF logs](https://docs.aws.amazon.com/waf/latest/developerguide/logging.html), optional | Which web requests did a rule match and what action was recorded? |
 
-The common interface should accommodate both snapshots and individual events. These integrations are directions for development. Their inclusion in the first milestone remains open.
+The [three-source exercise](./observation/v0.1/README.md#run-the-three-source-check) uses synthetic CloudFormation, CloudTrail and Config records. Live integrations with the sources in this table remain proposals.
 
 ### Correlate connects changes to earlier conclusions
 
@@ -69,14 +73,14 @@ The repository uses [Strands for the prompt route](https://github.com/alfie-far/
 
 ## How the investigator uses memory
 
-**Design principle.** A previous assessment tells us what we concluded under particular conditions. A later investigation must establish whether those conditions still hold.
+**Accepted design · 26 December 2026.** A previous assessment tells us what we concluded under particular conditions. A later investigation must establish whether those conditions still hold. Start with explicit history and `NoMemory`. AgentCore Memory is the choice for an optional episodic recall trial. This decision leaves the running configuration unchanged.
 
-| Question | Proposed source of truth | How it is used |
+| Question | Selected source | How it is used |
 |---|---|---|
 | What did we observe then? | Versioned S3 evidence with source identity, capture time, scope and coverage | Read the cited version. If it cannot be retrieved, record the gap. |
 | What did we conclude, and why? | The case journal and an index of conclusions and dependencies | Find affected assessments by resource, fact or control. Preserve the original and link any revision. |
-| Where did this investigation stop? | A durable checkpoint, initially proposed in DynamoDB | Resume the same case with its budget, deadline and completed operations intact. |
-| Have we seen a similar situation? | Optional AgentCore Memory or another implementation of the recall interface | Suggest earlier cases and useful lines of inquiry. Verify cited evidence and current applicability independently. |
+| Where did this investigation stop? | A durable checkpoint in DynamoDB | Resume the same case with its budget, deadline and completed operations intact. |
+| Have we seen a similar situation? | Optional AgentCore Memory behind the recall interface | Suggest earlier cases and useful lines of inquiry. Verify cited evidence and current applicability independently. |
 | What may the investigator do? | Current policy, IAM controls and any required independent approval | Check at the time of the action. Historical approval cannot authorise new work. |
 
 ### What the repository already gives us
@@ -140,11 +144,11 @@ Keep the hourly cadence and the current stack selection. Direct stack inventory 
 
 **Why the queue helps.** The collector can finish when the agent is unavailable. A second consumer can replay the same S3 evidence independently. Two consumers sharing one queue would compete for messages. Add separate delivery for a second live subscriber if needed. SQS can redeliver. A stable case ID and a durable check inside the runtime must protect the paid operation even if the caller loses the response. Reconcile an ambiguous attempt before retrying it.
 
-### Three contracts to agree before implementation
+### Contracts for the handoff
 
 | Contract | Minimum useful contents |
 |---|---|
-| Observation | Schema and observation IDs, source, scoped subject, event or effective time when known, capture and ingestion times, exact evidence version, observed facts, coverage and gaps. |
+| [Observation v0.1](./observation/v0.1/README.md) · accepted | Shared fields, exact source reference and optional versioned detail. See the [JSON Schema](./observation/v0.1/observation.schema.json) and [conformance tests](./observation/v0.1/test_contract.py). |
 | Correlation decision | Stable question and subject, interval, input observation IDs, rule version, decision, rationale and any superseded decision. Distinguish an unavailable source from a source that returned zero matches. |
 | Investigation mandate and receipt | Stable case and decision IDs, question, scope, pinned evidence, permitted reads, model release policy, deadline and cost limits. Return the case ID, outcome, citations, remaining uncertainty and stop reason. |
 
@@ -185,11 +189,11 @@ Use only sanitised evidence in a public talk or post. Keep account identifiers, 
 
 ## Next session
 
-**Begin with Reconnaissance.** Define the smallest observation contract that supports both a point-in-time inventory and an event. The first design exercise can proceed independently of the agent framework.
+**Prove independent reuse.** Move from [synthetic records](./observation/v0.1/examples.json) to an authorised, version-pinned sample. Keep the publisher and its current consumers working.
 
-1. Start with the existing `environment.json` and one CloudFormation stack event. Write down what each can and cannot prove. Preserve the existing consumer’s format.
-2. Agree the common fields and source-specific details. Include observation ID, kind, account and Region, subject identity, source, effective time when known, capture and ingestion times, evidence reference, schema version and coverage. Keep unknown time explicit.
-3. Prove one stored observation can be replayed by two consumers. Distinguish an empty result from a failed or incomplete collection. Check duplicate delivery and the arrival of an older event after a newer one.
+1. Project two pinned `environment.json` versions and the matching CloudFormation event history into v0.1. Verify the account, Region and full stack ID. Preserve unknown event times as `null`.
+2. Give the same stored records to a general inventory reader and a specialist checking for completed role updates. Neither should collect again or invoke a model. Cite the exact evidence behind both answers.
+3. Replay duplicate, reversed and late deliveries. Check empty, partial and failed captures. A negative answer about the interval needs evidence of complete history.
 4. Compare AWS Config and CloudTrail for the next source. Choose according to which missing fact is material to the standing question. Confirm required recording coverage, permitted reads and cost before deployment.
 
 **First suggested question.** Did CloudFormation record a completed role update in this stack between two captures? If so, which prior assessment depends on that role, and what evidence would settle the impact? Start with the AgentCore execution role if its identity and relationship can be established. A role update alone cannot establish a permissions change.
@@ -204,5 +208,6 @@ At the end of each milestone, add a dated line with the scope, source revision, 
 |---|---|---|
 | 23 Dec 2026 | Compared the live publisher with the repository and verified versioned hourly collection. | Correlation and automatic AgentCore intake. |
 | 25 Dec 2026 | Named Reconnaissance, recorded the reassessment principle and checked the existing recall interface and AWS deployment. | Define the observation contract and prove independent reuse. |
+| 26 Dec 2026 | Accepted [Observation v0.1](./observation/v0.1/README.md) and the memory design. Checked synthetic examples against the [70453fc baseline](https://github.com/alfie-far/AttackYourself/commit/70453fc4bf72100d3966c5b01a842e9783cc2ffd). No deployment. | Demonstrate two readers on pinned AWS evidence. |
 
 AWS references · [Stack event history](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_DescribeStackEvents.html) · [S3 event versions](https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-content-structure.html) · [Lambda with SQS](https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html) · [DynamoDB conditions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Expressions.ConditionExpressions.html) · [AgentCore invocation](https://docs.aws.amazon.com/bedrock-agentcore/latest/APIReference/API_InvokeAgentRuntime.html)
