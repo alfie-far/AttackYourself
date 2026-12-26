@@ -1,0 +1,84 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "One-time GitHub federation for the StackDescription collector. Managed outside the delivery role.",
+  "Parameters": {
+    "StackArn": {
+      "Type": "String",
+      "AllowedPattern": "arn:aws:cloudformation:ap-southeast-2:610034861450:stack/StackDescription/[0-9a-f-]{36}"
+    },
+    "PublisherName": {
+      "Type": "String",
+      "AllowedPattern": "StackDescription-Refresh684FB233-[A-Za-z0-9]+"
+    }
+  },
+  "Resources": {
+    "GitHub": {
+      "Type": "AWS::IAM::OIDCProvider",
+      "Properties": {
+        "Url": "https://token.actions.githubusercontent.com",
+        "ClientIdList": [
+          "sts.amazonaws.com"
+        ]
+      }
+    },
+    "ObserverRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "RoleName": "AttackYourselfObserverDeploy",
+        "MaxSessionDuration": 3600,
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Federated": {
+                  "Ref": "GitHub"
+                }
+              },
+              "Action": "sts:AssumeRoleWithWebIdentity",
+              "Condition": {
+                "StringEquals": {
+                  "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+                  "token.actions.githubusercontent.com:sub": "repo:alfie-far@8532623/AttackYourself@1413877243:ref:refs/heads/main",
+                  "token.actions.githubusercontent.com:repository_id": "1413877243",
+                  "token.actions.githubusercontent.com:repository_owner_id": "8532623",
+                  "token.actions.githubusercontent.com:ref": "refs/heads/main",
+                  "token.actions.githubusercontent.com:job_workflow_ref": "alfie-far/AttackYourself/.github/workflows/deploy-observer.yml@refs/heads/main"
+                }
+              }
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "DeployOneCollector",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "cloudformation:DescribeStackResource",
+                  "Resource": {
+                    "Ref": "StackArn"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "lambda:GetFunctionConfiguration",
+                    "lambda:UpdateFunctionCode",
+                    "lambda:InvokeFunction"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:${PublisherName}"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -55,6 +55,13 @@ configuration and infrastructure guidance.
   base branch, keep the work local or provide only a patch.
 - This permission covers the requested work through PR review. It does
   not authorise merging, pushing directly to `main` or deploying.
+- The user may explicitly delegate a merge and its deployment together
+  for a defined task and AWS target. Check the reviewed commit, required
+  approvals and passing checks before merging. For the inventory collector,
+  follow the [release guide](./ops/observer/README.md). Verify the AWS result
+  independently before calling the task complete. Keep any corrective PRs
+  within the delegation. Never bypass branch protections or infer permission
+  to change IAM, workflows or infrastructure from a code release.
 - Before committing, inspect the full worktree and index, review the exact
   diff, and run the relevant checks. Commit only changes within the stated
   scope that belong to the current task.
