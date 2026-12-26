@@ -203,11 +203,16 @@ npm run build
 
 When you request a repository change, the agent can commit the work on a
 branch and open or update a PR against `main` without asking again. You can
-ask for a different base branch, local changes only or a patch. Merging and
-deployment remain separate decisions. See the [commit workflow](./AGENTS.md#commit-workflow)
+ask for a different base branch, local changes only or a patch. You can
+explicitly delegate merging and deployment together for a scoped task.
+See the [commit workflow](./AGENTS.md#commit-workflow)
 for review, testing and commit requirements.
 
 ## Configuration and deployment
+
+The [collector release guide](./ops/observer/README.md) covers the GitHub
+Actions checks, one-time AWS setup, merge triggers and independent verification
+of the versioned inventory. Review the deployment effect before merging.
 
 Read `AttackYourself/AGENTS.md` before changing AgentCore configuration or
 infrastructure. The JSON configuration is the source of truth; check the

@@ -1,0 +1,47 @@
+name: Observer delivery
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - 'AttackYourself/packages/investigation/stack-description/**'
+      - '.github/workflows/observer.yml'
+      - '.github/workflows/deploy-observer.yml'
+      - 'ops/observer/release.py'
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Check the collector, reader and deployment gates
+        run: |
+          node --test AttackYourself/packages/investigation/tests/{stack-description,descriptor-reader}.test.mjs
+          python3 -B -m unittest discover -s AttackYourself/packages/investigation/inventory-lab
+          python3 -B -m unittest discover -s ops/observer
+      - name: Check Observation Contract v0.1
+        run: |
+          python3 -m venv "$RUNNER_TEMP/contract"
+          "$RUNNER_TEMP/contract/bin/python" -m pip install --disable-pip-version-check 'jsonschema==4.26.0'
+          "$RUNNER_TEMP/contract/bin/python" -B docs/architecture/observation/v0.1/test_contract.py
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository_id == '1413877243'
+    needs: checks
+    permissions:
+      contents: read
+      pull-requests: read
+      id-token: write
+    uses: ./.github/workflows/deploy-observer.yml

@@ -1,0 +1,52 @@
+name: Deploy the inventory collector
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  pull-requests: read
+  id-token: write
+
+concurrency:
+  group: stack-description-sydney
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository_id == '1413877243'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      AWS_REGION: ap-southeast-2
+      AWS_PAGER: ''
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Check the merged PR and current main revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I ops/observer/release.py check
+      - name: Request a 15-minute deployment session
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::610034861450:role/AttackYourselfObserverDeploy
+          role-session-name: observer-${{ github.run_id }}-${{ github.run_attempt }}
+          role-duration-seconds: 900
+          aws-region: ap-southeast-2
+          allowed-account-ids: '610034861450'
+          mask-aws-account-id: true
+          retry-max-attempts: 3
+      - name: Verify the configured AWS target and STS identity
+        run: bash .agents/skills/attackyourself-agentcore-deploy/scripts/preflight.sh default
+      - name: Update the collector and verify a synchronous capture
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AWS_MAX_ATTEMPTS: '1'
+        run: python3 -I ops/observer/release.py deploy
