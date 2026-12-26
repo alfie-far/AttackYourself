@@ -33,6 +33,10 @@ Reason -> Validate -> Authorise -> Execute -> Observe -> Evaluate
   / Attack Deployment model.
 - [World Model](./docs/architecture/WORLD-MODEL.md) defines environments,
   capability interfaces and progressive curricula.
+- [Observation Contract v0.1](./docs/architecture/observation/v0.1/README.md)
+  defines the shared fields and specialist details for Reconnaissance. The
+  [field notes](./docs/architecture/AttackYourself-Field-Notes.md) explain
+  what an inventory and a recorded event can establish.
 - [Investigation Episodes](./docs/architecture/INVESTIGATION-EPISODES.md) proposes
   deterministic observation labels, stream handling, activation policies, finite
   investigative episodes and durable epistemic outcomes.

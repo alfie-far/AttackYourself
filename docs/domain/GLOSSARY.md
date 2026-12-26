@@ -15,7 +15,8 @@
 | **Investigation mandate** | Explicit, bounded question/objective, scope and constraints for an episode; does not override independent policy. |
 | **Attack scenario** | Evidence-qualified, falsifiable candidate security hypothesis or possible path; not an authorised Attack Plan or Deployment. |
 | **Capability** | Narrow, typed, versioned observation or action exposed through tools, MCP or a gateway. |
-| **Observation** | What a scoped tool reported, with timestamp, provenance, limitations and context. |
+| **Reconnaissance** | Authorised collection within Perceive. It preserves what each source reported and the limits of its coverage for independent reuse. |
+| **[Observation](../architecture/observation/v0.1/README.md)** | An immutable, time-bound, attributable record of something a source reported about one or more identifiable entities, within a known scope and subject to known limitations. |
 | **Inference** | Derived claim with explicit source premises and uncertainty. |
 | **Hypothesis** | Falsifiable proposition about an attack path or expected outcome that is not verified. |
 | **Knowledge / attack graph** | Typed relations, with edges marked observed, inferred or hypothetical and linked to supporting material. |

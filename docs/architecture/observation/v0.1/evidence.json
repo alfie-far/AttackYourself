@@ -1,0 +1,90 @@
+{
+  "worldRef": "lab@7",
+  "accountId": "000000000000",
+  "region": "ap-southeast-2",
+  "entities": {
+    "deployment.stack:s1": "arn:aws:cloudformation:ap-southeast-2:000000000000:stack/lab/11111111-2222-4333-8444-aaaaaaaaaaaa",
+    "identity.role:r1": "ReportingRole",
+    "identity.session:p2": "session-2",
+    "storage.bucket:b1": "fixture-bucket",
+    "storage.object:o7": "fixture-bucket/fixture-key"
+  },
+  "records": {
+    "fixture:inventory@1": {
+      "schemaVersion": 1,
+      "capturedAt": "2026-12-06T09:00:00.000Z",
+      "accountAlias": "unknown",
+      "region": "ap-southeast-2",
+      "resources": [{ "type": "s3", "name": "fixture-bucket", "classification": "unknown" }],
+      "securityControls": [],
+      "source": {
+        "operation": "cloudformation:ListStackResources",
+        "stackArn": "arn:aws:cloudformation:ap-southeast-2:000000000000:stack/lab/11111111-2222-4333-8444-aaaaaaaaaaaa",
+        "scope": "direct-stack-resources",
+        "rows": [{
+          "logicalId": "Data",
+          "physicalId": "fixture-bucket",
+          "type": "AWS::S3::Bucket",
+          "status": "CREATE_COMPLETE",
+          "disposition": "mapped"
+        }]
+      },
+      "coverage": {
+        "paginationComplete": true, "pageCount": 1, "unsupportedRowCount": 1,
+        "accountAlias": "unobserved", "securityControls": "unobserved", "workloadConfiguration": "unobserved"
+      }
+    },
+    "fixture:role-event@1": {
+      "EventId": "event-17",
+      "StackId": "arn:aws:cloudformation:ap-southeast-2:000000000000:stack/lab/11111111-2222-4333-8444-aaaaaaaaaaaa",
+      "Timestamp": "2026-12-06T09:15:00Z",
+      "LogicalResourceId": "ReportingRole",
+      "ResourceType": "AWS::IAM::Role",
+      "ResourceStatus": "UPDATE_COMPLETE"
+    },
+    "fixture:object-read@1": {
+      "eventID": "event-42",
+      "eventSource": "s3.amazonaws.com",
+      "eventTime": "2026-12-06T09:20:00Z",
+      "eventName": "GetObject",
+      "errorCode": "AccessDenied",
+      "awsRegion": "ap-southeast-2",
+      "recipientAccountId": "000000000000",
+      "userIdentity": { "principalId": "session-2" },
+      "requestParameters": { "bucketName": "fixture-bucket", "key": "fixture-key" }
+    },
+    "fixture:bucket-config@1": {
+      "resourceType": "AWS::S3::Bucket",
+      "resourceId": "fixture-bucket",
+      "awsRegion": "ap-southeast-2",
+      "accountId": "000000000000",
+      "configurationStateId": "33",
+      "configurationItemCaptureTime": "2026-12-06T09:30:00Z",
+      "configurationItemStatus": "OK"
+    },
+    "fixture:inventory@2": {
+      "schemaVersion": 1,
+      "capturedAt": "2026-12-06T10:00:00.000Z",
+      "accountAlias": "unknown",
+      "region": "ap-southeast-2",
+      "resources": [{ "type": "s3", "name": "fixture-bucket", "classification": "unknown" }],
+      "securityControls": [],
+      "source": {
+        "operation": "cloudformation:ListStackResources",
+        "stackArn": "arn:aws:cloudformation:ap-southeast-2:000000000000:stack/lab/11111111-2222-4333-8444-aaaaaaaaaaaa",
+        "scope": "direct-stack-resources",
+        "rows": [{
+          "logicalId": "Data",
+          "physicalId": "fixture-bucket",
+          "type": "AWS::S3::Bucket",
+          "status": "CREATE_COMPLETE",
+          "disposition": "mapped"
+        }]
+      },
+      "coverage": {
+        "paginationComplete": true, "pageCount": 1, "unsupportedRowCount": 1,
+        "accountAlias": "unobserved", "securityControls": "unobserved", "workloadConfiguration": "unobserved"
+      }
+    }
+  }
+}
