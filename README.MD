@@ -78,6 +78,10 @@ in terms of any single agent platform.
 
 ## Current proof
 
+The [Perceive operator guide](./perceive/README.md) describes the v0.1
+observation journal, the Sydney change feed, coverage limits, deployment and
+recovery checks. Start with the `deployments`, `cloudtrail` and `health` channels.
+
 The repository now contains a working deployed observation circuit:
 
 ```text
