@@ -12,7 +12,7 @@
 | **Labelling ruleset** | Configurable, reproducible and versioned classification rules for low-cost continuous perception. |
 | **Activation controller** | Bounded, usually deterministic policy selecting when to start or suppress an Investigation Episode; triggering is not permission to test. |
 | **Investigation Episode** | Finite investigation with mandate, World reference, evidence, allowed capabilities, budget, stopping criteria and durable outcome. |
-| **Investigation mandate** | Explicit, bounded question/objective, scope and constraints for an episode; does not override independent policy. |
+| **[Investigation mandate](../architecture/correlation/v0.1/README.md)** | Bounded question, scope, evidence, budget and stopping conditions for an episode. A draft requires independent admission before execution. |
 | **Attack scenario** | Evidence-qualified, falsifiable candidate security hypothesis or possible path; not an authorised Attack Plan or Deployment. |
 | **Capability** | Narrow, typed, versioned observation or action exposed through tools, MCP or a gateway. |
 | **Reconnaissance** | Authorised collection within Perceive. It preserves what each source reported and the limits of its coverage for independent reuse. |
@@ -32,7 +32,9 @@
 | **Target security control** | IAM, resource policies, detection/alerting, WAF, containment or recovery being assessed on the target. |
 | **Workflow checkpoint** | Durable orchestration state for resuming a workflow; distinct from long-term memory and temporal-policy session history. |
 | **Temporal policy** | Runtime constraint conditioned on relevant preceding events in a policy session, where the implementation supports it. |
-| **Assessment** | Evidence-backed conclusion about a specified target-control outcome, with uncertainty and coverage explicit. |
+| **[Assessment](../architecture/correlation/v0.1/README.md)** | A versioned, evidence-backed conclusion for a scoped question at a particular time, with coverage and uncertainty explicit. |
+| **Assessment dependency** | A link from an assessment revision to a precise premise, its entity and the evidence supporting it. |
+| **Correlation decision** | A versioned rule's recorded disposition of new evidence for a question, with affected dependencies and a reason. A review decision leaves the historical conclusion intact. |
 
 ## Architectural invariants
 
