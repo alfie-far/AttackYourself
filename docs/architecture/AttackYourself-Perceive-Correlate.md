@@ -6,6 +6,12 @@
 
 ## Start here
 
+**27 December implementation.** [Perceive](../../perceive/README.md) now has
+v0.1 producers for versioned inventories, observed stack history, regional
+CloudFormation notifications and CloudTrail management writes. The journal
+feeds two deterministic readers. This addresses observation and replay. The
+assessment, case and investigation stages below are separate acceptance tests.
+
 **Our standing question** — When should a security owner revisit a conclusion they previously trusted?
 
 **Perceive → Correlate → Investigate → Validate → Respond → Learn → Perceive**
@@ -49,7 +55,7 @@ The [shared fields](./observation/v0.1/README.md#what-producers-supply) let a ge
 | [API Gateway access logs](https://docs.aws.amazon.com/apigateway/latest/developerguide/set-up-logging.html), optional | Which requests and outcomes were logged at the API boundary? |
 | [AWS WAF logs](https://docs.aws.amazon.com/waf/latest/developerguide/logging.html), optional | Which web requests did a rule match and what action was recorded? |
 
-The [three-source exercise](./observation/v0.1/README.md#run-the-three-source-check) uses synthetic CloudFormation, CloudTrail and Config records. Live integrations with the sources in this table remain proposals.
+The [three-source exercise](./observation/v0.1/README.md#run-the-three-source-check) uses synthetic CloudFormation, CloudTrail and Config records. Config, API Gateway and WAF remain proposals.
 
 ### Correlate connects changes to earlier conclusions
 

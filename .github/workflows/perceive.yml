@@ -1,0 +1,39 @@
+name: Perceive
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - 'perceive/*.py'
+      - 'ops/perceive/*.py'
+      - '.github/workflows/perceive.yml'
+      - '.github/workflows/deploy-perceive.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  observation-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate producers, replay, projections and deployment scope
+        run: |
+          python3 -m venv "$RUNNER_TEMP/contract"
+          "$RUNNER_TEMP/contract/bin/python" -m pip install --disable-pip-version-check 'jsonschema==4.26.0'
+          "$RUNNER_TEMP/contract/bin/python" -B docs/architecture/observation/v0.1/test_contract.py
+          "$RUNNER_TEMP/contract/bin/python" -B -m unittest discover -s perceive/tests -v
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository_id == '1413877243'
+    needs: observation-tests
+    permissions:
+      contents: read
+      pull-requests: read
+      id-token: write
+    uses: ./.github/workflows/deploy-perceive.yml
