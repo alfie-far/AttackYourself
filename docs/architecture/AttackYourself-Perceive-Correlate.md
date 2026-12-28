@@ -1,10 +1,14 @@
 # AttackYourself | Perceive, Correlate and the handoff to Investigate
 
-**Project record · 26 December 2026 · Sydney**
+**Project record · 27 December 2026 · Sydney**
 
 [Start here](#start-here) · [Decisions](#decisions-and-open-choices) · [Observation v0.1](./observation/v0.1/README.md) · [Memory](#how-the-investigator-uses-memory) · [AWS baseline](#sydney-deployment-record) · [Acceptance](#evidence-required-before-we-call-it-ready) · [Next session](#next-session)
 
 ## Start here
+
+**27 December design.** [Correlate v0.1](./correlation/v0.1/README.md) introduces
+Assessment, Dependency, Correlation decision and Investigation mandate together.
+The example uses a local dependency index. It does not consume the live feed.
 
 **27 December implementation.** [Perceive](../../perceive/README.md) now has
 v0.1 producers for versioned inventories, observed stack history, regional
@@ -18,7 +22,7 @@ assessment, case and investigation stages below are separate acceptance tests.
 
 The [field notes](./AttackYourself-Field-Notes.md#the-six-stage-loop) illustrate the agentic security operating model. Security cognition sits at its centre. Knowledge gives observations meaning. Context fixes the subject and time. Memory recalls earlier work. Evidence supports or challenges a claim. Policy and governance determine what the system may do.
 
-**26 December design decision.** Reconnaissance uses [Observation Contract v0.1](./observation/v0.1/README.md). Its schema and local examples cover snapshots and events. The next proof is to replay pinned CloudFormation evidence through two readers while the investigator is offline. The deployed publisher and its `environment.json` v1 format are unchanged.
+**26 December design decision.** Reconnaissance uses [Observation Contract v0.1](./observation/v0.1/README.md). Its schema and local examples cover snapshots and events. The 27 December replay verified two readers on pinned CloudFormation evidence with the investigator offline. The deployed publisher and its `environment.json` v1 format are unchanged.
 
 **Current milestone.** After the operator disconnects, two consumers can use the same versioned observations. A deterministic rule can connect a material change to an earlier assessment and decide whether to open one bounded AgentCore investigation. A reviewer can reconstruct the decision from its inputs and retrieve the outcome in a fresh session without another inference.
 
@@ -67,7 +71,16 @@ For example, a previous assessment found that a reporting workload had read-only
 
 Three graphs answer different questions. An **environmental graph** connects resources, principals and controls. An **evidence graph** connects a conclusion to its premises and observations. An **execution graph** describes which step can follow another during an investigation. LangGraph addresses the third. A graph database is optional for this first milestone.
 
-**Proposed test.** Supply a relevant and an irrelevant change to the same role. Show which assessment needs review, which can stand, the precise dependency involved, and how incomplete evidence is handled. If there is no prior assessment, make the initial question explicit and establish a baseline.
+**First decision rule.** Continue relying on a conclusion while its premises
+remain supported and coverage is adequate for that question. A potentially
+relevant change puts reliance in doubt. Record which premise is affected and
+what evidence would settle it. If a standing question has no assessment, a
+matching discovery rule can propose a first investigation.
+
+The [local exercise](./correlation/v0.1/example.py) demonstrates selective
+review, evidence gaps, replay and initial assessment proposals. A live trigger
+still needs a verified identity binding, a comparison of the relevant facts
+and an independent admission decision.
 
 ### Investigate follows a bounded workflow
 
@@ -195,7 +208,17 @@ Use only sanitised evidence in a public talk or post. Keep account identifiers, 
 
 ## Next session
 
-**Prove independent reuse.** Move from [synthetic records](./observation/v0.1/examples.json) to an authorised, version-pinned sample. Keep the publisher and its current consumers working.
+**Prove selective review.** Bind one verified workload, role and bucket to a
+standing question. Store a baseline assessment with its supporting evidence.
+Use one complete description-only edit and one permissions change to test the
+reverse lookup. Replay a status-only event to confirm the missing comparison
+stays visible. Keep AgentCore invocation disabled for this proof.
+
+### Previous observation exercise
+
+The [Perceive release](https://github.com/alfie-far/AttackYourself/pull/24)
+verified the two-reader replay and uses regional CloudTrail management writes.
+The original acceptance steps were as follows.
 
 1. Project two pinned `environment.json` versions and the matching CloudFormation event history into v0.1. Verify the account, Region and full stack ID. Preserve unknown event times as `null`.
 2. Give the same stored records to a general inventory reader and a specialist checking for completed role updates. Neither should collect again or invoke a model. Cite the exact evidence behind both answers.
@@ -215,5 +238,6 @@ At the end of each milestone, add a dated line with the scope, source revision, 
 | 23 Dec 2026 | Compared the live publisher with the repository and verified versioned hourly collection. | Correlation and automatic AgentCore intake. |
 | 25 Dec 2026 | Named Reconnaissance, recorded the reassessment principle and checked the existing recall interface and AWS deployment. | Define the observation contract and prove independent reuse. |
 | 26 Dec 2026 | Accepted [Observation v0.1](./observation/v0.1/README.md) and the memory design. Checked synthetic examples against the [70453fc baseline](https://github.com/alfie-far/AttackYourself/commit/70453fc4bf72100d3966c5b01a842e9783cc2ffd). No deployment. | Demonstrate two readers on pinned AWS evidence. |
+| 27 Dec 2026 | [Perceive release](https://github.com/alfie-far/AttackYourself/commit/a6ae9c9456371a4e8a6d4cd77a8353487ad340f1) matched 32 historical records across both readers. The [Correlate exercise](./correlation/v0.1/README.md) uses synthetic inputs only. | Prove selective review against an evidenced baseline and trusted comparisons. |
 
 AWS references · [Stack event history](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_DescribeStackEvents.html) · [S3 event versions](https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-content-structure.html) · [Lambda with SQS](https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html) · [DynamoDB conditions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Expressions.ConditionExpressions.html) · [AgentCore invocation](https://docs.aws.amazon.com/bedrock-agentcore/latest/APIReference/API_InvokeAgentRuntime.html)

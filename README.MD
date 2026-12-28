@@ -37,6 +37,9 @@ Reason -> Validate -> Authorise -> Execute -> Observe -> Evaluate
   defines the shared fields and specialist details for Reconnaissance. The
   [field notes](./docs/architecture/AttackYourself-Field-Notes.md) explain
   what an inventory and a recorded event can establish.
+- [Correlate v0.1](./docs/architecture/correlation/v0.1/README.md) shows how
+  changes affect earlier conclusions and when to propose a first assessment.
+  The worked example runs offline with SQLite and synthetic evidence.
 - [Investigation Episodes](./docs/architecture/INVESTIGATION-EPISODES.md) proposes
   deterministic observation labels, stream handling, activation policies, finite
   investigative episodes and durable epistemic outcomes.
