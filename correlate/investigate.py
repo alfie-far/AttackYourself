@@ -11,6 +11,7 @@ POLICY = "publisher-operation@1"
 NOTE_KEY = "publisher-control/change-note.json"
 NOTE = ("A second object was proposed only for a temporary cutover. "
         "Publishing should continue to the original object.")
+FAILURES = {"provider-error", "incomplete", "invalid-json", "schema", "citation", "reason", "deadline"}
 REASONS = {"review_scope_expansion": "extra_grant", "verify_rollback": "temporary_intent",
            "undetermined": "intent_unclear"}
 
@@ -259,8 +260,12 @@ def recover(db, s3, *, bucket, case_id):
         outcome, outcome_version = _read(s3, bucket, db.a.account, prefix + "outcome.json")
         attempt, _ = _read(s3, bucket, db.a.account, prefix + "attempt.json", token(outcome["attemptVersion"]))
         mandate = dispatch["mandate"]
-        require(set(outcome) == {"caseId", "scope", "evidencePin", "mandateVersion", "started", "ended",
-                                 "status", "proposal", "attemptVersion", "usage"})
+        fields = {"caseId", "scope", "evidencePin", "mandateVersion", "started", "ended",
+                  "status", "proposal", "attemptVersion", "usage"}
+        if "failure" in outcome:
+            require(outcome["status"] == "inconclusive" and outcome["failure"] in FAILURES)
+            fields.add("failure")
+        require(set(outcome) == fields)
         expected = dict(caseId=case_id, scope=db.a.pin, evidencePin=mandate["evidencePin"],
                         mandateVersion=dispatch["version"], started=outcome["started"])
         require(attempt == expected and all(outcome[k] == v for k, v in expected.items()))
@@ -273,7 +278,7 @@ def recover(db, s3, *, bucket, case_id):
         if outcome["status"] == "inconclusive":
             require(outcome["proposal"] is None)
             result = dict(caseId=case_id, status="inconclusive", usage=usage, outcomeVersion=outcome_version,
-                          stop="runtime returned no valid proposal")
+                          failure=outcome.get("failure", "unspecified"), stop="runtime returned no valid proposal")
             _append(db, case_id, "result", **result)
             return result
         require(outcome["status"] == "proposed" and outcome["ended"] < mandate["deadlineMs"])

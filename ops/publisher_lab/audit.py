@@ -56,11 +56,14 @@ def inspect(history, start, now):
     wrong_time = [i for i, s in by_slot.items()
                   if not 0 <= (instant(s["at"]) - start).total_seconds() - 300*i < 300]
     reservations = [s for s in history["case_log"] if s["stage"] == "reserved"]
-    checked = [s for s in history["case_log"] if s["stage"] == "result"]
+    results = [s for s in history["case_log"] if s["stage"] == "result"]
     dispatches = [s for s in history["case_log"] if s["stage"] == "dispatch"]
-    require(len(checked) <= len(dispatches) <= len(reservations) <= 1, "unreconciled attempts")
+    require(len(results) <= len(dispatches) <= len(reservations) <= 1, "unreconciled attempts")
     require(len({s["case_id"] for s in history["case_log"]}) <= 1)
     require(all(digest(r["body"]) == r["pin"] for r in history["receipt"]), "receipt mismatch")
+    case = results[0]["detail"] if results else None
+    require(not case or case["status"] in {"checked", "inconclusive"})
+    closure = next((r["detail"]["status"] for r in history["case_log"] if r["stage"] == "closed"), None)
     revisions = [r for r in history["assessment"] if r["question"] == "writes"]
     held = {r["detail"]["receipt"] for r in records if r["kind"] == "held"}
     recovered = {r["detail"]["receipt"] for r in records if r["kind"] == "late-recovery"}
@@ -79,7 +82,8 @@ def inspect(history, start, now):
                 revisions=[(r["revision"],r["conclusion"]["putObjectGrants"]) for r in revisions],
                 followUp=[i for i,s in by_slot.items() if (s["compared"] or {}).get("revision") == 2][:1],
                 outstanding=[r["id"] for r in history["outstanding"]], dispatches=len(dispatches),
-                checked=len(checked), case=checked[0]["detail"] if checked else None,
+                results=len(results), checked=int(bool(case and case["status"] == "checked")),
+                inconclusive=int(bool(case and case["status"] == "inconclusive")), closure=closure, case=case,
                 response=response(history), actualSpendAUD=None, requiresIndependentReview=True)
 
 

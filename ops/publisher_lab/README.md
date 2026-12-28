@@ -109,6 +109,13 @@ python3 -B -m correlate report --mode trial --approval "$lab/approval.json" \
   --store "$lab/ledger.sqlite" --export "$lab/history.json"
 ```
 
+Read `results` as durable outcome records. Only `checked` counts accepted proposals.
+`inconclusive` counts a result without a validated proposal. A cancelled case
+can coexist with a supported deterministic assessment. The first deployed
+runtime did not record the exact rejection cause. Newer code stores one of
+seven bounded reason codes for a rejected response, without provider text.
+Never infer the original cause from its token count.
+
 Check 288 elapsed slots and 24 distinct inventory versions. Investigate every
 gap, late or duplicated receipt, open question, missing slot artefact and
 unvalidated proposal. Check model usage against the actual receipt. Reconcile

@@ -1,4 +1,5 @@
 """Run the packaged Lambda logic across cold starts without an AWS client."""
+from copy import deepcopy
 from dataclasses import asdict
 from datetime import timedelta
 from io import BytesIO
@@ -120,6 +121,15 @@ class ControllerTests(TestCase):
                 self.assertTrue(answer["resolvedByComparison"])
                 self.assertEqual(audit_result["missing"], [3])
                 self.assertEqual(audit_result["followUp"], [4])
+                self.assertEqual((audit_result["checked"], audit_result["inconclusive"]), (1, 0))
+                inconclusive = deepcopy(report)
+                result = next(c for c in inconclusive["case_log"] if c["stage"] == "result")
+                result["detail"] = {"status": "inconclusive", "usage": None}
+                receipt = next(c for c in inconclusive["case_log"] if c["stage"] == "closed")
+                receipt["detail"]["status"] = "cancelled"
+                observed = audit.inspect(inconclusive, lab.start, lab.now())
+                self.assertEqual((observed["results"], observed["checked"], observed["inconclusive"]), (1, 0, 1))
+                self.assertEqual(observed["closure"], "cancelled")
                 self.assertEqual(audit_result["recoveredReceipts"], 1)
                 self.assertFalse(audit_result["elapsed24h"])
                 self.assertIsNone(audit_result["actualSpendAUD"])

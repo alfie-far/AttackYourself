@@ -108,3 +108,36 @@ test('a timeout or false citation leaves one durable attempt over repeat invocat
     assert.equal(calls, 1);
   }
 });
+
+test('rejected proposals keep only bounded failure codes and available usage across the handoff', async t => {
+  const usage = { inputTokens: 290, outputTokens: 172 };
+  for (const fault of ['incomplete', 'invalid-json', 'schema', 'citation', 'reason', 'deadline', 'provider-error']) {
+    const { input, scope, time, objects, prefix, store } = fixture();
+    let now = time;
+    const send = t.mock.method(BedrockRuntimeClient.prototype, 'send', async (command: ConverseCommand) => {
+      if (fault === 'provider-error') throw new Error('private detail');
+      const { signalPin, notePin } = JSON.parse(command.input.messages![0].content![0].text!);
+      const answer = { lead: 'verify_rollback', next: 'check_operation_ancestry',
+        reason: fault === 'reason' ? 'extra_grant' : 'temporary_intent',
+        citation: fault === 'citation' ? '0'.repeat(64) : signalPin, noteCitation: notePin };
+      if (fault === 'deadline') now = objects[prefix + 'mandate.json'].record.deadlineMs;
+      const text = fault === 'invalid-json' ? 'private detail' : fault === 'schema'
+        ? JSON.stringify({ ...answer, extra: 'private detail' }) : JSON.stringify(answer);
+      return { usage, stopReason: fault === 'incomplete' ? 'max_tokens' : 'end_turn',
+        output: { message: { content: [{ text }] } } };
+    });
+    await runPublisher(input, scope, store, undefined, () => now);
+    send.mock.restore();
+    const outcome = objects[prefix + 'outcome.json'].record;
+    assert.equal(outcome.status, 'inconclusive');
+    assert.equal(outcome.failure, fault);
+    assert.equal(outcome.proposal, null);
+    assert.doesNotMatch(JSON.stringify(outcome), /private detail/);
+    assert.deepEqual(outcome.usage, fault === 'provider-error' ? null : usage);
+    if (fault !== 'deadline') {
+      assert.equal(python(objects).failure, fault);
+      outcome.failure = 'unrecognised';
+      assert.equal(python(objects).status, 'ambiguous');
+    }
+  }
+});

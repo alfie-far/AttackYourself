@@ -176,8 +176,15 @@ class InvestigationTests(TestCase):
         result = recover(self.db, self.lab, **options)
         self.assertEqual(result["status"], "inconclusive")
         self.assertEqual(result["usage"], usage)
+        self.assertEqual(result["failure"], "unspecified")
         self.assertTrue(self.db.open("writes"))
         self.assertEqual(self.investigate()["status"], "already-reserved")
+
+    def test_valid_proposal_cannot_also_have_a_failure_code(self):
+        options = self.delayed_receipt()
+        outcome = self.lab.objects["publisher/" + options["case_id"] + "/outcome.json"]["record"]
+        outcome["failure"] = "citation"
+        self.assertEqual(recover(self.db, self.lab, **options)["status"], "ambiguous")
 
     def test_recover_in_deadline_receipt_after_deadline_and_staleness(self):
         options = self.delayed_receipt()

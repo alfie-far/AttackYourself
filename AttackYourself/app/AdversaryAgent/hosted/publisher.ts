@@ -32,7 +32,14 @@ type Evidence = z.infer<typeof evidenceSchema>;
 type Request = z.infer<typeof publisherRequest>;
 type Store = Pick<ReturnType<typeof s3Store>, 'read' | 'source' | 'create'>;
 
-async function infer(evidence: Evidence, timeout: number) {
+type Failure = 'provider-error' | 'incomplete' | 'invalid-json' | 'schema' | 'citation' | 'reason' | 'deadline';
+type Inference = {
+  usage: { inputTokens: number | undefined; outputTokens: number | undefined } | null;
+  answer: unknown;
+  failure?: Failure;
+};
+
+async function infer(evidence: Evidence, timeout: number): Promise<Inference> {
   const client = new BedrockRuntimeClient({ maxAttempts: 1 });
   const reply = await client.send(new ConverseCommand({
     modelId: model, inferenceConfig: { maxTokens: 256, temperature: 0 },
@@ -44,14 +51,12 @@ async function infer(evidence: Evidence, timeout: number) {
     }) }] }],
   }), { abortSignal: AbortSignal.timeout(timeout) });
   const blocks = reply.output?.message?.content;
+  const usage = reply.usage && Number.isInteger(reply.usage.inputTokens) && Number.isInteger(reply.usage.outputTokens)
+    ? { inputTokens: reply.usage.inputTokens, outputTokens: reply.usage.outputTokens } : null;
   if (reply.stopReason !== 'end_turn' || blocks?.length !== 1 || !blocks[0].text || blocks[0].text.length > 1024)
-    throw new Error('Incomplete proposal');
-  const usage = reply.usage ? {
-    inputTokens: reply.usage.inputTokens, outputTokens: reply.usage.outputTokens,
-  } : null;
-  let answer: unknown = null;
-  try { answer = JSON.parse(blocks[0].text); } catch { /* retain usage even for a rejected answer */ }
-  return { answer, usage };
+    return { answer: null, usage, failure: 'incomplete' };
+  try { return { answer: JSON.parse(blocks[0].text), usage }; }
+  catch { return { answer: null, usage, failure: 'invalid-json' }; }
 }
 
 // The publisher principal may read the controller's immutable records. It may
@@ -86,26 +91,32 @@ export async function runPublisher(input: Request, scope: string, store: Store,
   const basis = { caseId, scope, evidencePin: digest, mandateVersion: item.version, started };
   const attempt = await store.create(prefix + 'attempt.json', basis);
   if (!attempt) return { caseId, status: 'ambiguous' };
-  let status = 'inconclusive';
   let proposal = null;
   let usage = null;
+  let failure: Failure = 'deadline';
   const remaining = mandate.deadlineMs - now();
   if (remaining > 0) {
     try {
       const response = await propose(evidence, Math.min(20000, remaining));
       usage = response.usage;
-      const answer = proposalSchema.parse(response.answer);
+      const parsed = proposalSchema.safeParse(response.answer);
       const reasons = { review_scope_expansion: 'extra_grant', verify_rollback: 'temporary_intent', undetermined: 'intent_unclear' };
-      if (answer.citation === evidence.signalPin && answer.noteCitation === evidence.notePin
-        && answer.reason === reasons[answer.lead] && now() < mandate.deadlineMs) {
-        status = 'proposed';
-        proposal = answer;
-      }
+      if (now() >= mandate.deadlineMs) failure = 'deadline';
+      else if (response.failure) failure = response.failure;
+      else if (!parsed.success) failure = 'schema';
+      else if (parsed.data.citation !== evidence.signalPin || parsed.data.noteCitation !== evidence.notePin)
+        failure = 'citation';
+      else if (parsed.data.reason !== reasons[parsed.data.lead]) failure = 'reason';
+      else proposal = parsed.data;
     } catch {
-      // Unknown provider spend. Do not start a second attempt on retry.
+      failure = 'provider-error';
     }
   }
-  const outcome = { ...basis, status, proposal, usage, ended: now(), attemptVersion: attempt.version };
+  // Do not store model output or provider exception text on a rejected proposal.
+  const ended = now();
+  if (ended >= mandate.deadlineMs) { failure = 'deadline'; proposal = null; }
+  const verdict = proposal ? { status: 'proposed', proposal } : { status: 'inconclusive', proposal: null, failure };
+  const outcome = { ...basis, ...verdict, usage, ended, attemptVersion: attempt.version };
   const result = await store.create(prefix + 'outcome.json', outcome);
   return result?.record ?? { caseId, status: 'ambiguous' };
 }

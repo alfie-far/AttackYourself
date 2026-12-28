@@ -256,6 +256,27 @@ after a timeout and lost reply took 11 simulated seconds. There were zero
 real model calls in this rehearsal. The separate caller and handler contract
 test used a mocked provider. Neither result establishes a deployed 24-hour run.
 
+## First live decisions on 28 December
+
+The scheduled 16:00 AEDT poll produced an independently retrieved inventory
+version. At 16:05 a description-only edit retained both v1 assessments without
+inference. At 16:10 the policy comparison matched the permissions dependency.
+A confirming read supported a v2 conclusion that the grant now included a second
+lab object outside the approved scope. Trust stayed at v1. Both changes matched
+the original journal records and both reader projections. Two deliberately
+withheld function receipts were recovered. At 16:15 the next scheduled
+comparison explicitly used and retained writes v2 and trust v1. No additional
+model attempt occurred. A separate reviewer replay reached the same result.
+
+One authorised model attempt used 290 input and 172 output tokens. The
+controller deliberately discarded the reply, then recovered an **inconclusive**
+outcome from versioned storage. The elapsed time from dispatch to receipt was
+5.91 seconds. The exact reason for rejection was not recorded. No proposal
+was accepted and no second attempt was made. The revised assessment rests on
+the scoped reads. The revised audit separates outcomes from checked
+proposals. The new handler records bounded failure codes for future runs. The trial remains on
+the originally pinned packages.
+
 ## Trial evidence to retrieve
 
 The [trial source](https://github.com/alfie-far/AttackYourself/commit/933546cb0751a7b0aa85e0e3a67df81afa023efa)

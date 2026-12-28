@@ -119,3 +119,16 @@ For M4 allow a narrow new typed hosted operation only, disabled by default. Keep
 
 - `python3 -B -m unittest discover -s correlate/tests -v` plus the existing observation, correlation, Perceive, inventory and release checks.
 - Run the documented rehearsal and read back its history in a second process. Validate the agent build and hosted tests from the agent package.
+
+## First live finding and additional acceptance gates
+
+At 16:10 AEDT the live case returned a durable inconclusive outcome with usage.
+The initial audit counted any result as checked. Require zero validated proposals
+for this record, one inconclusive result, a separate closure and an unchanged
+deterministic successor. Verify this by reopening a private copy of the original
+checkpoint. The first runtime recorded no detailed rejection cause. For future
+attempts only, preserve a bounded reason code for failed proposals and available
+usage without retaining raw model text. Accept the original shape, reject unknown
+codes and forbid failure codes on accepted proposals. Test malformed JSON, a bad
+schema, incorrect citations, incompatible reasons, expiry and transport errors.
+Do not redeploy the lab or retry the spent case.
