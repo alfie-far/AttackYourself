@@ -40,6 +40,9 @@ Reason -> Validate -> Authorise -> Execute -> Observe -> Evaluate
 - [Correlate v0.1](./docs/architecture/correlation/v0.1/README.md) shows how
   changes affect earlier conclusions and when to propose a first assessment.
   The worked example runs offline with SQLite and synthetic evidence.
+- [Living publisher assessment](./correlate/README.md) compares the approved
+  execution role, inventory destination and identity-policy grants over time.
+  The [isolated trial](./ops/publisher_lab/README.md) covers evidence and recovery.
 - [Investigation Episodes](./docs/architecture/INVESTIGATION-EPISODES.md) proposes
   deterministic observation labels, stream handling, activation policies, finite
   investigative episodes and durable epistemic outcomes.

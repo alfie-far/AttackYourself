@@ -3,15 +3,15 @@ title: Maintain the inventory publisher assessment
 type: feature
 ticket: ''
 created: 2026-12-28
-status: in-progress
+status: built
 baseline_revision: '628e76a2a5e99011fa490961e06e3e000b2bb6fa'
 route: full
 route_source: auto
 risk: high
-review: ''
-review_source: ''
-lenses_ran: []
-review_loop_iteration: 0
+review: quick
+review_source: pinned
+lenses_ran: [quick]
+review_loop_iteration: 1
 context:
   - docs/architecture/AttackYourself-Perceive-Correlate.md
   - docs/architecture/correlation/v0.1/README.md
@@ -56,17 +56,56 @@ Never infer effective access, a complete history from point reads, permission fr
 
 ## Tasks & acceptance
 
-- [ ] M1. In `correlate/` and `correlate/tests/`, implement scoped comparison, independent approval, indexed SQLite evidence and the matrix above with zero inference.
-- [ ] M2. In `correlate/`, append decisions, explicit resolutions and successors. Given open decisions, when fresh evidence resolves their exact set, then retain v1, index v2 and route the next event to v2. Stale resolutions, late events and rollback alone cannot clear newer work.
-- [ ] M3. In `correlate/`, consume verified journal records in shadow mode and reconcile periodic scoped reads. Given duplicate, delayed, conflicting or missing signals, when replayed across restarts, then retain distinct receipts, coalesce outstanding work and surface coverage gaps.
-- [ ] M4. In `correlate/` and the hosted runtime, gate a typed, bounded investigation. Given a consequential uncertainty with an authorised evidence path, when admitted, then reserve at most one attempt and validate citations independently. Quiet windows, closed cases, missing sources and budget refusal earn zero calls.
+- [x] M1. In `correlate/` and `correlate/tests/`, implement scoped comparison, independent approval, indexed SQLite evidence and the matrix above with zero inference.
+- [x] M2. In `correlate/`, append decisions, explicit resolutions and successors. Given open decisions, when fresh evidence resolves their exact set, then retain v1, index v2 and route the next event to v2. Stale resolutions, late events and rollback alone cannot clear newer work.
+- [x] M3. In `correlate/`, consume verified journal records in shadow mode and reconcile periodic scoped reads. Given duplicate, delayed, conflicting or missing signals, when replayed across restarts, then retain distinct receipts, coalesce outstanding work and surface coverage gaps.
+- [x] M4. In `correlate/` and the hosted runtime, gate a typed, bounded investigation. Given a consequential uncertainty with an authorised evidence path, when admitted, then reserve at most one attempt and validate citations independently. Quiet windows, closed cases, missing sources and budget refusal earn zero calls.
 - [ ] M5. In `correlate/` and the [project record](../docs/architecture/AttackYourself-Perceive-Correlate.md), exercise recovery and export a reviewable history. Given a trial, when auditing it, then distinguish simulated time from an actual 24 hours, report missed slots, failure recovery, latency and cost. Require live traces, an isolated subject and fresh retrieval for operational acceptance.
 
 ## Implementation notes
 
+The scoped contracts were committed first. M1 to M4 have passing automated
+checks. The original PR #25 example still runs unchanged. This work adds a
+separate Python package, an isolated typed AgentCore entry point and a
+[trial controller](../ops/publisher_lab/README.md). The second question
+tracks the approved role's trust document. A supported assessment can describe
+an out-of-approval grant. Reliance concerns evidence quality.
+
+Replay with `python3 -B -m correlate rehearse` and reopen the private history
+in a second process following [the guide](../correlate/README.md). A separate
+24-hour operational review remains necessary. Do not merge or deploy to the
+ordinary publisher as part of the experiment.
+
 ## Plan change log
 
+- 28 Dec 2026. After the design, the owner authorised a tagged, isolated
+  Sydney replica, scoped IAM and a journal consumer, a single bounded
+  AgentCore case and cleanup within A$50. The no-write boundary continues
+  to apply to existing workloads. The separate operator steps supersede the
+  local-only build note below for this trial.
+- 28 Dec 2026. Express the extra question as review priority for a pinned
+  temporary proposal and an observed grant. A model cannot determine approval.
+  A fresh, complete comparison validates the grant independently.
+
 ## Review triage log
+
+| Finding | Resolution |
+|---|---|
+| Replica could run after drift | Check code digest, binding, role ID, membership, allowed targets and full environment before invocation. |
+| Evidence shared the tested destination | Split inventory and case buckets. Reject coincident buckets. |
+| Default activation | Require explicit schedule enablement, runtime enablement and one-case budget. |
+| Missing completed role notifications | Query both specialist channels and verify journal originals. |
+| Bounded scans could starve later rows | Persist per-channel cursors, then rewind for late delivery. |
+| Delayed outcome could lose its candidate | Recover before ingesting new inputs. Keep the admitted point through the first retry. |
+| Local closure alone could allow a later call | Require a versioned remote closure and reconcile lost acknowledgements. An existing claim can still finish. |
+| Newer signal could precede stale dispatch | Block admission until another fresh comparison. |
+| Grant matching could pool policies | Require both grants in the same sole named inline policy and unchanged other sources. |
+| Rejected proposals lost usage | Preserve available provider counts on durable inconclusive results. |
+| First trigger preceded binding | Read the approved identity before discovery. |
+| Conflicting reads at one instant | Keep both records, suspend affected questions and reject the conflict. |
+| Role could change while listing policies | Recheck its identity after the final page. |
+| Pagination counts could trigger reassessment | Keep them as evidence and compare substantive facts. |
+| A missing final interval was invisible | Persist the timetable and account for the entire elapsed tail. |
 
 ## Design notes
 
