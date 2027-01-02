@@ -1,0 +1,40 @@
+{
+  "Description": "Private, temporary storage for one isolated publisher trial",
+  "Resources": {
+    "Evidence": {
+      "Type": "AWS::S3::Bucket",
+      "Properties": {
+        "OwnershipControls": {"Rules": [{"ObjectOwnership": "BucketOwnerEnforced"}]},
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "BlockPublicPolicy": true,
+          "IgnorePublicAcls": true,
+          "RestrictPublicBuckets": true
+        },
+        "BucketEncryption": {
+          "ServerSideEncryptionConfiguration": [
+            {"ServerSideEncryptionByDefault": {"SSEAlgorithm": "AES256"}}
+          ]
+        },
+        "VersioningConfiguration": {"Status": "Enabled"},
+        "LifecycleConfiguration": {"Rules": [
+          {"Id": "LimitTrialData", "Status": "Enabled", "ExpirationInDays": 7,
+           "NoncurrentVersionExpiration": {"NoncurrentDays": 2},
+           "AbortIncompleteMultipartUpload": {"DaysAfterInitiation": 1}}
+        ]}
+      }
+    },
+    "PrivateTransport": {
+      "Type": "AWS::S3::BucketPolicy",
+      "Properties": {
+        "Bucket": {"Ref": "Evidence"},
+        "PolicyDocument": {"Version": "2012-10-17", "Statement": [
+          {"Effect": "Deny", "Principal": "*", "Action": "s3:*",
+           "Resource": [{"Fn::GetAtt": ["Evidence", "Arn"]}, {"Fn::Sub": "${Evidence.Arn}/*"}],
+           "Condition": {"Bool": {"aws:SecureTransport": "false"}}}
+        ]}
+      }
+    }
+  },
+  "Outputs": {"EvidenceBucket": {"Value": {"Ref": "Evidence"}}}
+}

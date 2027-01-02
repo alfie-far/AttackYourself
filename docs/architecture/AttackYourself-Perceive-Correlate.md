@@ -6,6 +6,22 @@
 
 ## Start here
 
+**28 December isolated AWS trial.** The [lab runbook](../../ops/publisher_lab/README.md)
+covers a separate publisher, storage, consumer and typed runtime. A new read-only
+check matched the existing publisher to its expected role and destination,
+one inline grant and no attached policies. Only the replica is a test subject.
+A pre-start shadow invocation established both v1 assessments. A fresh process
+retrieved the versioned checkpoint, verified the approval pin and found zero
+dispatches. The scheduled window runs from 16:00 AEDT on 28 December to 16:00
+AEDT on 29 December. Operational acceptance remains open.
+
+**28 December local proof.** [The publisher assessment](../../correlate/README.md)
+now compares scoped configuration against independent approval. Its two questions
+separate the publisher’s role binding, destination and identity-policy grants from
+the approved role’s trust document. The [offline rehearsal](../../correlate/README.md#reproduce-the-offline-day)
+uses synthetic time. The [trial runbook](../../correlate/README.md#runbook-for-a-separate-authorised-lab-trial)
+identifies the live evidence still required for operational acceptance.
+
 **27 December design.** [Correlate v0.1](./correlation/v0.1/README.md) introduces
 Assessment, Dependency, Correlation decision and Investigation mandate together.
 The example uses a local dependency index. It does not consume the live feed.
@@ -206,7 +222,84 @@ Use the [field notes](./AttackYourself-Field-Notes.md) for the two-minute versio
 
 Use only sanitised evidence in a public talk or post. Keep account identifiers, physical names, raw logs, object keys and private links out of examples. The 6 December comparison was retrospective. Describe automatic reassessment as work in progress until its acceptance checks pass.
 
+## Publisher assessment proof
+
+The [scoped reader](../../correlate/scope.py) checks the full publisher stack
+identity separately from the stack named in its inventory. Status events can
+identify a potentially affected premise, but a status cannot show which policy
+fields changed. Periodic reads cover the function, approved role, trust
+document, separate inline policy resource and complete identity-policy listings.
+The result describes grant shape only. Effective access and changes between
+reads remain outside the assessment.
+
+The [local writer](../../correlate/store.py) stores immutable inputs and
+versioned conclusions with a reverse index. It keeps uncovered intervals
+visible even after a fresh comparison settles current reliance. Explicit
+resolution names the exact open set and links the successor. A later event
+uses the successor’s dependencies. This single-writer design avoids a
+distributed workflow for the local proof. Multiple writers would require
+shared transactional revision, admission and recovery controls.
+
+The [shadow consumer](../../correlate/shadow.py) verifies Perceive journal
+items without changing the two existing readers. It continues checking the
+approved subject when notifications are quiet. The separate, default-off
+[typed investigation](../../correlate/investigate.py) is restricted to a
+specific lab discrepancy between an observed additional grant and a pinned
+temporary change proposal. The model can suggest which review to prioritise.
+Code checks the cited evidence and parent operation independently. A note,
+recommendation or deployment status cannot establish approval or human intent.
+
+**Local evidence on 28 December.** A second process reopened the rehearsal’s
+private history and reproduced the summary of 288 simulated slots, two missed
+slots, one incomplete policy read and one simulated reservation. Recovery
+after a timeout and lost reply took 11 simulated seconds. There were zero
+real model calls in this rehearsal. The separate caller and handler contract
+test used a mocked provider. Neither result establishes a deployed 24-hour run.
+
+## First live decisions on 28 December
+
+The scheduled 16:00 AEDT poll produced an independently retrieved inventory
+version. At 16:05 a description-only edit retained both v1 assessments without
+inference. At 16:10 the policy comparison matched the permissions dependency.
+A confirming read supported a v2 conclusion that the grant now included a second
+lab object outside the approved scope. Trust stayed at v1. Both changes matched
+the original journal records and both reader projections. Two deliberately
+withheld function receipts were recovered. At 16:15 the next scheduled
+comparison explicitly used and retained writes v2 and trust v1. No additional
+model attempt occurred. A separate reviewer replay reached the same result.
+
+One authorised model attempt used 290 input and 172 output tokens. The
+controller deliberately discarded the reply, then recovered an **inconclusive**
+outcome from versioned storage. The elapsed time from dispatch to receipt was
+5.91 seconds. The exact reason for rejection was not recorded. No proposal
+was accepted and no second attempt was made. The revised assessment rests on
+the scoped reads. The revised audit separates outcomes from checked
+proposals. The new handler records bounded failure codes for future runs. The trial remains on
+the originally pinned packages.
+
+## Trial evidence to retrieve
+
+The [trial source](https://github.com/alfie-far/AttackYourself/commit/933546cb0751a7b0aa85e0e3a67df81afa023efa)
+has separate releases for the consumer, replica and typed runtime. The existing
+Perceive journal and feed remain read-only for this consumer. Use the original
+observation after each specialist lookup. The two application roles cannot
+change the approval, and the replica cannot write to the case bucket.
+
+Review the [audit output](../../ops/publisher_lab/audit.py) from a private copy.
+Its response includes the previous and current conclusions, the affected
+premises and evidence references, suggested owner review, outstanding work
+and the first later decision. The live exercise deliberately delays a function
+notice, repeats receipts locally and discards a successful investigation reply
+before checking the durable result. A failed or missing result is a gap.
+
 ## Next session
+
+Use the [trial runbook](../../correlate/README.md#runbook-for-a-separate-authorised-lab-trial)
+to review real scheduler traces, missed intervals, the isolated subject,
+source-to-outcome linkage, independent retrieval and spend. Keep operational
+acceptance open until those records are available.
+
+### Previous correlation exercise
 
 **Prove selective review.** Bind one verified workload, role and bucket to a
 standing question. Store a baseline assessment with its supporting evidence.
@@ -239,5 +332,6 @@ At the end of each milestone, add a dated line with the scope, source revision, 
 | 25 Dec 2026 | Named Reconnaissance, recorded the reassessment principle and checked the existing recall interface and AWS deployment. | Define the observation contract and prove independent reuse. |
 | 26 Dec 2026 | Accepted [Observation v0.1](./observation/v0.1/README.md) and the memory design. Checked synthetic examples against the [70453fc baseline](https://github.com/alfie-far/AttackYourself/commit/70453fc4bf72100d3966c5b01a842e9783cc2ffd). No deployment. | Demonstrate two readers on pinned AWS evidence. |
 | 27 Dec 2026 | [Perceive release](https://github.com/alfie-far/AttackYourself/commit/a6ae9c9456371a4e8a6d4cd77a8353487ad340f1) matched 32 historical records across both readers. The [Correlate exercise](./correlation/v0.1/README.md) uses synthetic inputs only. | Prove selective review against an evidenced baseline and trusted comparisons. |
+| 28 Dec 2026 | The [publisher assessment](../../correlate/README.md) established an isolated AWS baseline and passed the local comparison, successor, shadow replay, typed handoff and simulated recovery exercises. | Independently establish live coverage, isolation, fresh retrieval and actual costs. |
 
 AWS references · [Stack event history](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_DescribeStackEvents.html) · [S3 event versions](https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-content-structure.html) · [Lambda with SQS](https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html) · [DynamoDB conditions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Expressions.ConditionExpressions.html) · [AgentCore invocation](https://docs.aws.amazon.com/bedrock-agentcore/latest/APIReference/API_InvokeAgentRuntime.html)

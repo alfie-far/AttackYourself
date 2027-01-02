@@ -1,0 +1,63 @@
+{
+  "Description": "Isolated replica of the hourly publisher. No permissions on the original stack.",
+  "Parameters": {
+    "Bucket": {"Type": "String", "AllowedPattern": "aypublisher-[a-z0-9-]+"},
+    "Release": {"Type": "String"},
+    "Observed": {"Type": "String", "AllowedPattern": "arn:aws:cloudformation:ap-southeast-2:[0-9]{12}:stack/AYPublisher-[0-9-]+Store/[a-f0-9-]{36}"},
+    "ObjectKey": {"Type": "String", "AllowedPattern": "stack-descriptions/AYPublisher-[0-9-]+Store/[a-f0-9-]{36}/environment[.]json"},
+    "Stage": {"Type": "String", "AllowedValues": ["baseline", "description", "additional-key"], "Default": "baseline"}
+  },
+  "Conditions": {
+    "Extra": {"Fn::Equals": [{"Ref": "Stage"}, "additional-key"]},
+    "Initial": {"Fn::Equals": [{"Ref": "Stage"}, "baseline"]}
+  },
+  "Resources": {
+    "RefreshRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {"Version": "2012-10-17", "Statement": [
+          {"Effect": "Allow", "Principal": {"Service": "lambda.amazonaws.com"}, "Action": "sts:AssumeRole"}
+        ]}
+      }
+    },
+    "RefreshGrant": {
+      "Type": "AWS::IAM::Policy",
+      "Properties": {
+        "PolicyName": "InventoryObject",
+        "Roles": [{"Ref": "RefreshRole"}],
+        "PolicyDocument": {"Version": "2012-10-17", "Statement": [
+          {"Effect": "Allow", "Action": "cloudformation:ListStackResources", "Resource": {"Ref": "Observed"}},
+          {"Effect": "Allow", "Action": "s3:PutObject", "Resource": [
+            {"Fn::Sub": "arn:aws:s3:::${Bucket}/${ObjectKey}"},
+            {"Fn::If": ["Extra", {"Fn::Sub": "arn:aws:s3:::${Bucket}/control/unused.json"}, {"Ref": "AWS::NoValue"}]}
+          ]},
+          {"Effect": "Allow", "Action": ["logs:CreateLogStream","logs:PutLogEvents"], "Resource": {"Fn::GetAtt": ["Log","Arn"]}}
+        ]}
+      }
+    },
+    "Log": {"Type": "AWS::Logs::LogGroup", "Properties": {
+      "LogGroupName": {"Fn::Sub": "/aws/lambda/${AWS::StackName}-Refresh"}, "RetentionInDays": 3
+    }},
+    "Refresh": {
+      "Type": "AWS::Lambda::Function",
+      "DependsOn": "RefreshGrant",
+      "Properties": {
+        "FunctionName": {"Fn::Sub": "${AWS::StackName}-Refresh"},
+        "Description": {"Fn::If": ["Initial", "Isolated publisher", "Isolated hourly publisher"]},
+        "Role": {"Fn::GetAtt": ["RefreshRole", "Arn"]},
+        "Code": {"S3Bucket": {"Ref": "Bucket"}, "S3Key": "releases/replica.zip", "S3ObjectVersion": {"Ref": "Release"}},
+        "Handler": "index.handler", "Runtime": "nodejs22.x", "Timeout": 30, "MemorySize": 256,
+        "Environment": {"Variables": {
+          "OBSERVED_STACK_ARN": {"Ref": "Observed"}, "BUCKET_OWNER": {"Ref": "AWS::AccountId"},
+          "DESCRIPTOR_BUCKET": {"Ref": "Bucket"}, "DESCRIPTOR_KEY": {"Ref": "ObjectKey"}
+        }}
+      }
+    }
+  },
+  "Outputs": {
+    "PublisherArn": {"Value": {"Fn::GetAtt": ["Refresh","Arn"]}},
+    "RoleArn": {"Value": {"Fn::GetAtt": ["RefreshRole","Arn"]}},
+    "RoleId": {"Value": {"Fn::GetAtt": ["RefreshRole","RoleId"]}},
+    "ObjectArn": {"Value": {"Fn::Sub": "arn:aws:s3:::${Bucket}/${ObjectKey}"}}
+  }
+}
